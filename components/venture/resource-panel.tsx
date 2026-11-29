@@ -38,7 +38,7 @@ export function ResourcePanel({ state }: { state: VentureState }) {
         </dl>
         {state.decisions.length === 0 && r.cashCents === state.meta.initialResources.cashCents && (
           <p className="text-muted-foreground mt-3 text-xs">
-            Starting cash is your stated budget, or an assumed $5,000 if you gave none.
+            Starting cash is your stated budget, or an assumed default for your business type if you gave none.
           </p>
         )}
       </CardContent>

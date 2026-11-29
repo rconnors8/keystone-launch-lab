@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "phase": 1,
+  "learn": {
+    "title": "Sizing the market two ways",
+    "paragraphs": [
+      "TAM is everyone who could ever buy something like your product. SAM is the part you can actually serve with your model and location. SOM is the slice you can realistically win in the next few years.",
+      "Top down sizing starts from industry reports and narrows down. Bottom up sizing multiplies your price by the customers you can actually reach. Investors trust bottom up more, because you can defend every number.",
+      "Your beachhead is the first segment you win completely before expanding. Pick one narrow enough that you could name the first hundred customers."
+    ]
+  },
+  "decide": { "prompt": "Confirm where your idea fits and pick your beachhead", "kind": "open" },
+  "build": {
+    "title": "Market sizing sheet",
+    "instructions": "Top down numbers come from research with sources. Bottom up numbers are your assumptions: adjust price and reachable customers until you can defend them, then approve the summary."
+  },
+  "react": {
+    "title": "How defensible is your market?",
+    "intro": "Scored by rules on sources, consistency and how specific your beachhead is."
+  }
+}

@@ -60,9 +60,23 @@ export const FALLBACK_MODELS: Record<string, Omit<ModelConfig, "id" | "supportsS
   "claude-sonnet-5": { inputPerMTok: 2, outputPerMTok: 10, cacheReadPerMTok: 0.2, cacheWritePerMTok: 2.5 },
 };
 
+/**
+ * Server tool prices, USD. Web search is billed per search on top of tokens; web fetch has no
+ * extra charge beyond tokens. Verify on the pricing page before launch.
+ */
+export const SERVER_TOOL_PRICES = {
+  webSearchPerRequestUsd: 0.01, // $10 per 1,000 searches
+} as const;
+
 /** Per operation routing. Add a row here for every new AI call. */
 export const ROUTES = {
-  "phase0.build.draft": { tier: "small", effort: "low", maxTokens: 2000 },
+  "phase0.clarify": { tier: "small", effort: "low", maxTokens: 2_000 },
+  "phase0.brief": { tier: "mid", effort: "medium", maxTokens: 4_000 },
+  "phase1.research": { tier: "large", effort: "medium", maxTokens: 32_000 },
+  "phase1.summary": { tier: "mid", effort: "medium", maxTokens: 3_000 },
+  "phase2.research": { tier: "large", effort: "high", maxTokens: 48_000 },
+  "phase2.battlecard": { tier: "mid", effort: "medium", maxTokens: 6_000 },
+  "mentor.chat": { tier: "mid", effort: "low", maxTokens: 2_000 },
 } as const satisfies Record<string, { tier: ModelTier; effort: Effort; maxTokens: number }>;
 
 export type Operation = keyof typeof ROUTES;

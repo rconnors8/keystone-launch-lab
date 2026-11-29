@@ -39,7 +39,7 @@ async function VenturesPageContent() {
       <Card>
         <CardHeader>
           <CardTitle>New venture</CardTitle>
-          <CardDescription>The full idea intake arrives in the next milestone.</CardDescription>
+          <CardDescription>Name it and pick a mode. You describe the idea in the first phase.</CardDescription>
         </CardHeader>
         <CardContent>
           <NewVentureForm />

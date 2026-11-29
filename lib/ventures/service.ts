@@ -1,12 +1,14 @@
 import "server-only";
 import { randomInt, randomUUID } from "node:crypto";
-import { generateStructured } from "@/lib/ai";
-import { commitmentNoteRequest } from "@/lib/ai/phases/phase0-placeholder";
 import { MODELS, ROUTES } from "@/lib/ai/models";
-import { stripDashes } from "@/lib/copy/dashes";
+import { HANDLERS } from "@/lib/jobs/handlers";
+import { defaultJobKind, JOB_PHASE, JobKindSchema, type JobKind } from "@/lib/jobs/kinds";
+import { archetypeInfo } from "@/lib/phases/archetypes";
 import {
+  activeJob,
   ConflictError,
   createJob,
+  getJobInternal,
   createVenture,
   getJobForUser,
   getSnapshot,
@@ -42,8 +44,6 @@ export class NotImplementedPhaseError extends Error {
   }
 }
 
-export const BUILD_JOB_KIND = (phase: PhaseId) => `phase_${phase}_build_draft`;
-
 function requireDefinition(phase: PhaseId) {
   const def = getPhaseDefinition(phase);
   if (!def) throw new NotImplementedPhaseError(phase);
@@ -59,7 +59,6 @@ export async function createVentureForUser(
     name: input.name,
     mode: input.mode,
     seed: randomInt(0, 2 ** 31),
-    budgetCents: input.budgetDollars == null ? null : input.budgetDollars * 100,
   });
   return createVenture(userId, state);
 }
@@ -71,6 +70,13 @@ export async function loadVenture(userId: string, ventureId: string) {
   const row = await getVenture(userId, ventureId);
   if (!row) throw new NotFoundError();
   return { row, state: parseVentureState(row.state) };
+}
+
+const toCents = (dollars: number | null) => (dollars === null ? null : Math.round(dollars * 100));
+
+function decisionExtra(state: VentureState, phase: PhaseId): StateWriteExtras["decision"] {
+  const record = state.decisions.find((d) => d.phase === phase)!;
+  return { phase, choice: record.choiceId, rationale: record.rationale, effects: record.effects };
 }
 
 /** Applies one step action through the engine and saves it. */
@@ -101,13 +107,61 @@ export async function performAction(
         { phase: action.phase, choiceId: action.choiceId, rationale: action.rationale ?? null },
         def.choiceRules,
       );
-      const record = next.decisions.find((d) => d.phase === action.phase)!;
-      extras.decision = { phase: action.phase, choice: record.choiceId, rationale: record.rationale, effects: record.effects };
+      extras.decision = decisionExtra(next, action.phase);
+      break;
+    }
+    case "submit_intake": {
+      requireDefinition(0);
+      const i = action.intake;
+      next = engine.submitIntake(state, {
+        productName: i.productName,
+        oneLiner: i.oneLiner,
+        description: i.description,
+        targetBuyer: i.targetBuyer,
+        roughPriceCents: toCents(i.roughPriceDollars),
+        salesModel: i.salesModel,
+        location: i.location,
+        budgetCents: toCents(i.budgetDollars),
+        founderBackground: i.founderBackground,
+        photoUrls: state.idea.photoUrls,
+      });
+      extras.decision = decisionExtra(next, 0);
+      break;
+    }
+    case "answer_questions":
+      next = engine.answerClarifyingQuestions(state, action.answers);
+      break;
+    case "confirm_industry": {
+      requireDefinition(1);
+      next = engine.confirmIndustry(
+        state,
+        { archetype: action.archetype, overrides: action.overrides, beachhead: action.beachhead, rationale: action.rationale },
+        archetypeInfo(action.archetype).defaultStartingCashCents,
+      );
+      extras.decision = decisionExtra(next, 1);
+      break;
+    }
+    case "set_bottom_up":
+      next = engine.setBottomUp(state, {
+        priceCents: Math.round(action.priceDollars * 100),
+        reachableCustomers: action.reachableCustomers,
+      });
+      break;
+    case "choose_rival": {
+      requireDefinition(2);
+      next = engine.chooseRival(state, {
+        positioningMap: action.positioningMap,
+        rivalId: action.rivalId,
+        gap: action.gap,
+        rationale: action.rationale,
+      });
+      extras.decision = decisionExtra(next, 2);
       break;
     }
     case "save_draft":
       requireDefinition(action.phase);
-      next = engine.recordDraft(state, action.phase, stripDashes(action.text));
+      // The founder's own words are saved as written.
+      next = engine.recordDraft(state, action.phase, action.text);
       break;
     case "approve_draft":
       requireDefinition(action.phase);
@@ -132,31 +186,38 @@ export async function performAction(
   return saveVentureState(ventureId, row.stateVersion, next, extras);
 }
 
-/* ---------- Build step: AI draft as a background job ---------- */
+/* ---------- Background AI jobs ---------- */
 
 export type JobDispatcher = (jobId: string) => Promise<void>;
 
-/** Queues the Build step's AI draft. The phase must be at the build step. */
-export async function requestBuildDraft(
+/**
+ * Queues the AI work for a phase step (research, questions, drafts). Idempotent: if the same
+ * job is already queued or running, that job is returned instead of starting another.
+ */
+export async function requestJob(
   userId: string,
   ventureId: string,
   phase: PhaseId,
+  requestedKind: JobKind | null,
   dispatch: JobDispatcher,
 ) {
   const { state } = await loadVenture(userId, ventureId);
   requireDefinition(phase);
-  const progress = state.progress.phases[phase];
-  if (!progress || progress.step !== "build") {
-    throw new engine.EngineError("WRONG_STEP", `Phase ${phase} is not at the build step`);
+  const kind = requestedKind ?? defaultJobKind(state, phase);
+  if (!kind || JOB_PHASE[kind] !== phase) {
+    throw new engine.EngineError("WRONG_STEP", `No AI work to start for phase ${phase} at this step`);
   }
-  const route = ROUTES["phase0.build.draft"];
-  const job = await createJob({
-    ventureId,
-    kind: BUILD_JOB_KIND(phase),
-    provider: "anthropic",
-    model: MODELS[route.tier].id,
-    input: { phase },
-  });
+  const handler = HANDLERS[kind];
+  const progress = state.progress.phases[phase];
+  if (!progress || progress.step !== handler.step || progress.status === "locked") {
+    throw new engine.EngineError("WRONG_STEP", `Phase ${phase} is not at the ${handler.step} step`);
+  }
+
+  const existing = await activeJob(ventureId, kind);
+  if (existing) return existing;
+
+  const route = ROUTES[kind];
+  const job = await createJob({ ventureId, kind, provider: "anthropic", model: MODELS[route.tier].id, input: { phase } });
   await dispatch(job.id);
   return job;
 }
@@ -169,39 +230,36 @@ export async function getJob(userId: string, jobId: string) {
 }
 
 /**
- * Runs a build draft job. Called by Inngest (or inline in local test mode).
- * Trusted context: loads the venture without a user filter, by the job's venture id.
+ * Runs a job. Called by Inngest (or inline in local test mode). Trusted context: loads the
+ * venture by the job's venture id without a user filter.
  */
-export async function runBuildDraftJob(jobId: string, ventureId: string, phase: PhaseId): Promise<void> {
+export async function runJob(jobId: string): Promise<void> {
+  const job = await getJobInternal(jobId);
+  if (!job) throw new NotFoundError("Job");
+  if (job.status === "succeeded") return; // retried delivery after success
+  const parsedKind = JobKindSchema.safeParse(job.kind);
+  if (!parsedKind.success) throw new Error(`Unknown job kind ${job.kind}`);
+  const kind = parsedKind.data as JobKind;
+
   await updateJob(jobId, { status: "running" });
   try {
-    const row = await getVentureInternal(ventureId);
+    const row = await getVentureInternal(job.ventureId);
     if (!row) throw new NotFoundError();
-    if (phase !== 0) throw new NotImplementedPhaseError(phase); // only the placeholder phase drafts in M0
-    const state = parseVentureState(row.state);
+    const outcome = await HANDLERS[kind].run(parseVentureState(row.state));
 
-    const result = await generateStructured(commitmentNoteRequest(state));
-    const text = stripDashes(result.data.note);
-
-    // Retry once on a concurrent write: reload and reapply.
+    // Apply to the freshest state; retry once if the founder saved something meanwhile.
     for (let attempt = 0; attempt < 2; attempt++) {
-      const fresh = attempt === 0 ? row : await getVentureInternal(ventureId);
+      const fresh = attempt === 0 ? row : await getVentureInternal(job.ventureId);
       if (!fresh) throw new NotFoundError();
       try {
-        const next = engine.recordDraft(parseVentureState(fresh.state), phase, text);
-        await saveVentureState(ventureId, fresh.stateVersion, next);
+        await saveVentureState(job.ventureId, fresh.stateVersion, outcome.apply(parseVentureState(fresh.state)));
         break;
       } catch (e) {
         if (!(e instanceof ConflictError) || attempt === 1) throw e;
       }
     }
-
-    await updateJob(jobId, {
-      status: "succeeded",
-      provider: result.provider,
-      model: result.model,
-      costUsd: result.costUsd,
-    });
+    await outcome.afterSave?.();
+    await updateJob(jobId, { status: "succeeded", provider: outcome.provider, model: outcome.model, costUsd: outcome.costUsd });
   } catch (e) {
     await updateJob(jobId, { status: "failed", error: e instanceof Error ? e.message : String(e) });
     throw e;

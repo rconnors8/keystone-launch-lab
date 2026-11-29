@@ -89,28 +89,61 @@ export function applyDecision(
   input: DecisionInput,
   choices: readonly ChoiceRule[],
 ): VentureState {
-  assertActiveVenture(state);
-  const p = phaseOf(state, input.phase);
-  const isRevision = p.status === "done" || p.status === "stale";
-  if (!isRevision) assertStep(state, input.phase, "decide");
-
   const rule = choices.find((c) => c.id === input.choiceId);
   if (!rule) throw new EngineError("UNKNOWN_CHOICE", `No choice ${input.choiceId} in phase ${input.phase}`);
-
+  assertCanDecide(state, input.phase);
   const { effects, rngState } = realizeEffects(rule, state.meta.rngState);
-  const record = { phase: input.phase, choiceId: rule.id, rationale: input.rationale ?? null, effects };
+  return commitDecision(
+    { ...state, meta: { ...state.meta, rngState } },
+    { phase: input.phase, choiceId: rule.id, rationale: input.rationale ?? null, effects },
+  );
+}
 
-  const decisions = [...state.decisions.filter((d) => d.phase !== input.phase), record].sort(
+/**
+ * A decision that is an open answer (a form, a pick from researched options) instead of a
+ * fixed choice. `patch` writes the answer into the state; effects are optional.
+ */
+export function applyOpenDecision(
+  state: VentureState,
+  input: DecisionInput & { effects?: Effect[] },
+  patch: (s: VentureState) => VentureState,
+): VentureState {
+  assertCanDecide(state, input.phase);
+  return commitDecision(patch(state), {
+    phase: input.phase,
+    choiceId: input.choiceId,
+    rationale: input.rationale ?? null,
+    effects: input.effects ?? [],
+  });
+}
+
+function assertCanDecide(state: VentureState, phase: PhaseId) {
+  assertActiveVenture(state);
+  const p = phaseOf(state, phase);
+  const isRevision = p.status === "done" || p.status === "stale";
+  if (!isRevision) assertStep(state, phase, "decide");
+}
+
+function commitDecision(state: VentureState, record: VentureState["decisions"][number]): VentureState {
+  const p = phaseOf(state, record.phase);
+  const isRevision = p.status === "done" || p.status === "stale";
+  const decisions = [...state.decisions.filter((d) => d.phase !== record.phase), record].sort(
     (a, b) => a.phase - b.phase,
   );
 
-  let next: VentureState = { ...state, decisions, meta: { ...state.meta, rngState } };
+  let next: VentureState = { ...state, decisions };
   next = { ...next, resources: replayResources(next) };
-  next = withPhase(next, input.phase, { step: "build", status: "active" });
-  next = { ...next, progress: { ...next.progress, currentPhase: input.phase } };
+  next = withPhase(next, record.phase, { step: "build", status: "active" });
+  next = { ...next, progress: { ...next.progress, currentPhase: record.phase } };
 
-  if (isRevision) next = markDownstreamStale(next, input.phase);
+  if (isRevision) next = markDownstreamStale(next, record.phase);
   return checkRunway(next);
+}
+
+/** Guards for phase specific operations that write data at a given step. */
+export function assertAtStep(state: VentureState, phase: PhaseId, step: PhaseProgress["step"]) {
+  assertActiveVenture(state);
+  assertStep(state, phase, step);
 }
 
 /** Later phases that were done become stale, and their approved drafts are flagged. */

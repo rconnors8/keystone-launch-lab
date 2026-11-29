@@ -10,6 +10,8 @@ export const PhaseContentSchema = z.object({
   learn: z.object({ title: z.string(), paragraphs: z.array(z.string()).min(1) }),
   decide: z.object({
     prompt: z.string(),
+    /** "choices": pick one of 2 to 4 fixed options. "open": a phase specific form. */
+    kind: z.enum(["choices", "open"]).default("choices"),
     choices: z
       .array(
         z.object({
@@ -23,10 +25,13 @@ export const PhaseContentSchema = z.object({
           }),
         }),
       )
-      .min(2)
-      .max(4),
+      .max(4)
+      .default([]),
   }),
   build: z.object({ title: z.string(), instructions: z.string() }),
+  react: z.object({ title: z.string(), intro: z.string() }).optional(),
+}).refine((c) => c.decide.kind === "open" || c.decide.choices.length >= 2, {
+  message: "A choices decision needs at least 2 choices",
 });
 export type PhaseContent = z.infer<typeof PhaseContentSchema>;
 

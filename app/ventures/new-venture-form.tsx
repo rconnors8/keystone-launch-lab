@@ -17,7 +17,6 @@ const MODES: { id: Mode; label: string; hint: string }[] = [
 export function NewVentureForm() {
   const router = useRouter();
   const [name, setName] = useState("");
-  const [budget, setBudget] = useState("");
   const [mode, setMode] = useState<Mode>("guided");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -28,7 +27,7 @@ export function NewVentureForm() {
     setError(null);
     try {
       const v = await api<{ id: string }>("/api/ventures", {
-        body: { name, mode, budgetDollars: budget ? Math.round(Number(budget)) : null },
+        body: { name, mode },
       });
       router.push(`/ventures/${v.id}`);
     } catch (err) {
@@ -42,10 +41,6 @@ export function NewVentureForm() {
       <div className="flex flex-col gap-2">
         <Label htmlFor="name">Product or venture name</Label>
         <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Unnamed is fine for now" required />
-      </div>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="budget">Budget you could put in (USD, optional)</Label>
-        <Input id="budget" inputMode="numeric" value={budget} onChange={(e) => setBudget(e.target.value.replace(/[^0-9]/g, ""))} placeholder="5000" />
       </div>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium">Mode</legend>
