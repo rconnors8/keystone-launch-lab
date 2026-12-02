@@ -1,5 +1,5 @@
 import content from "@/content/phases/phase-1-industry.json";
-import { bottomUpMarketCents, scoreChecks } from "@/lib/engine";
+import { bottomUpMarketCents } from "@/lib/engine";
 import { definePhase } from "./definition";
 
 export const phase1 = definePhase(content, (state) => {
@@ -10,7 +10,7 @@ export const phase1 = definePhase(content, (state) => {
   const ordered = size ? size.tam.value >= size.sam.value && size.sam.value >= size.som.value : false;
   const bottomUp = bottomUpMarketCents(state);
   const summary = state.deliverables.drafts["1"];
-  return scoreChecks([
+  return [
     {
       points: 15,
       passed: ind.archetype !== null && ind.industry !== null,
@@ -47,5 +47,5 @@ export const phase1 = definePhase(content, (state) => {
       pass: "Your market sizing summary is approved.",
       fail: "Approve your market sizing summary.",
     },
-  ]);
+  ];
 });

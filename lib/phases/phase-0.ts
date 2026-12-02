@@ -1,12 +1,11 @@
 import content from "@/content/phases/phase-0-idea-intake.json";
-import { scoreChecks } from "@/lib/engine";
 import { definePhase } from "./definition";
 
 export const phase0 = definePhase(content, (state) => {
   const idea = state.idea;
   const qs = idea.clarifyingQuestions ?? [];
   const brief = state.deliverables.drafts["0"];
-  return scoreChecks([
+  return [
     {
       points: 20,
       passed: idea.oneLiner.trim().split(/\s+/).length >= 6,
@@ -37,5 +36,5 @@ export const phase0 = definePhase(content, (state) => {
       pass: "Your brief is written and approved.",
       fail: "Your brief is missing or too short to guide the next phases.",
     },
-  ]);
+  ];
 });

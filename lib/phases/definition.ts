@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { EffectSchema, PhaseIdSchema, type PhaseId, type VentureState } from "@/lib/state/venture-state";
-import type { ChoiceRule, PhaseScoreResult } from "@/lib/engine";
+import { scoreChecks, type ChoiceRule, type PhaseScoreResult, type ScoreCheck } from "@/lib/engine";
 
 /** Phase content lives in /content as versioned JSON and is validated on load. */
 export const PhaseContentSchema = z.object({
@@ -40,18 +40,20 @@ export type PhaseDefinition = {
   content: PhaseContent;
   /** Engine rules for each choice, derived from content. */
   choiceRules: ChoiceRule[];
-  /** Code based score for the React step. Pure. */
+  /** The rubric: code based checks for this phase, evaluated against a state. Pure. */
+  checks: (state: VentureState) => ScoreCheck[];
+  /** Code based score for the React step, derived from `checks`. Pure. */
   score: (state: VentureState) => PhaseScoreResult;
 };
 
 export function definePhase(
   raw: unknown,
-  score: PhaseDefinition["score"],
+  checks: PhaseDefinition["checks"],
 ): PhaseDefinition {
   const content = PhaseContentSchema.parse(raw);
   const choiceRules = content.decide.choices.map((c) => c.rule);
   for (const c of content.decide.choices) {
     if (c.rule.id !== c.id) throw new Error(`Choice ${c.id} has mismatched rule id ${c.rule.id}`);
   }
-  return { id: content.phase, content, choiceRules, score };
+  return { id: content.phase, content, choiceRules, checks, score: (state) => scoreChecks(checks(state)) };
 }
