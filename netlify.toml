@@ -7,3 +7,7 @@
 
 [build.environment]
   NODE_VERSION = "24"
+
+# Runs the Next.js server parts (pages, API routes, proxy) as Netlify functions.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
