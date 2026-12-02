@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
-import { supabaseEnv } from "./env";
+import { hasSupabaseEnv, supabaseEnv } from "./env";
 
 /** A new client per request (required by @supabase/ssr). */
 export async function createSupabaseServerClient() {
@@ -29,6 +29,8 @@ export type AuthUser = { id: string; email: string };
 export async function getUser(): Promise<AuthUser | null> {
   // Auth reads the clock (token expiry), so this must run at request time, not prerender.
   await connection();
+  // Without Supabase configured nobody can be signed in; public pages (like /demo) still render.
+  if (!hasSupabaseEnv()) return null;
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) return null;
