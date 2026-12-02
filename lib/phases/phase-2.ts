@@ -1,5 +1,5 @@
 import content from "@/content/phases/phase-2-competitors.json";
-import { scoreChecks, sourcedShare } from "@/lib/engine";
+import { sourcedShare } from "@/lib/engine";
 import { definePhase } from "./definition";
 
 export const phase2 = definePhase(content, (state) => {
@@ -7,7 +7,7 @@ export const phase2 = definePhase(content, (state) => {
   const direct = c.cards.filter((x) => x.kind === "direct").length;
   const share = sourcedShare(c.cards);
   const battlecard = state.deliverables.drafts["2"];
-  return scoreChecks([
+  return [
     {
       points: 20,
       passed: direct >= 5,
@@ -38,5 +38,5 @@ export const phase2 = definePhase(content, (state) => {
       pass: "Your battlecard is approved.",
       fail: "Approve your battlecard.",
     },
-  ]);
+  ];
 });

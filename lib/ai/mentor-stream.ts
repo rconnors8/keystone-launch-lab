@@ -28,7 +28,7 @@ export async function* streamMentorReply(args: {
 
   if (resolveProvider() === "fake") {
     const last = history.at(-1)?.content ?? "";
-    const text = fakeMentorReply(last, state.meta.mode);
+    const text = fakeMentorReply(last, state);
     for (const word of text.split(/(\s+)/)) yield word;
     await logUsageToDb({
       ventureId: state.meta.ventureId,
