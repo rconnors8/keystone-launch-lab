@@ -1,0 +1,52 @@
+import { z } from "zod";
+import { EffectSchema, PhaseIdSchema, type PhaseId, type VentureState } from "@/lib/state/venture-state";
+import type { ChoiceRule, PhaseScoreResult } from "@/lib/engine";
+
+/** Phase content lives in /content as versioned JSON and is validated on load. */
+export const PhaseContentSchema = z.object({
+  version: z.number().int().positive(),
+  phase: PhaseIdSchema,
+  placeholder: z.boolean().default(false),
+  learn: z.object({ title: z.string(), paragraphs: z.array(z.string()).min(1) }),
+  decide: z.object({
+    prompt: z.string(),
+    choices: z
+      .array(
+        z.object({
+          id: z.string(),
+          label: z.string(),
+          description: z.string(),
+          rule: z.object({
+            id: z.string(),
+            variance: z.number().min(0).max(1).optional(),
+            effects: z.array(EffectSchema),
+          }),
+        }),
+      )
+      .min(2)
+      .max(4),
+  }),
+  build: z.object({ title: z.string(), instructions: z.string() }),
+});
+export type PhaseContent = z.infer<typeof PhaseContentSchema>;
+
+export type PhaseDefinition = {
+  id: PhaseId;
+  content: PhaseContent;
+  /** Engine rules for each choice, derived from content. */
+  choiceRules: ChoiceRule[];
+  /** Code based score for the React step. Pure. */
+  score: (state: VentureState) => PhaseScoreResult;
+};
+
+export function definePhase(
+  raw: unknown,
+  score: PhaseDefinition["score"],
+): PhaseDefinition {
+  const content = PhaseContentSchema.parse(raw);
+  const choiceRules = content.decide.choices.map((c) => c.rule);
+  for (const c of content.decide.choices) {
+    if (c.rule.id !== c.id) throw new Error(`Choice ${c.id} has mismatched rule id ${c.rule.id}`);
+  }
+  return { id: content.phase, content, choiceRules, score };
+}

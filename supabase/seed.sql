@@ -1,0 +1,2 @@
+-- Local seed data. Benchmarks are intentionally not seeded: every row needs a real source
+-- (rule 3), and the curated table arrives with Milestone 1.
