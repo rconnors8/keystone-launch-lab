@@ -1,0 +1,9 @@
+# Netlify build settings. Netlify's Next.js runtime is applied automatically for this framework.
+# Secrets are not in GitHub: set them in Netlify under Project configuration > Environment
+# variables (see .env.example for the full list).
+[build]
+  command = "pnpm build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"
