@@ -55,47 +55,139 @@ export const simulated = <T extends z.ZodType>(value: T) =>
 
 /* ---------- Sections (most are shells in Milestone 0) ---------- */
 
+export const SourcedNumberSchema = sourcedFact(z.number().nonnegative());
+export type SourcedNumber = z.infer<typeof SourcedNumberSchema>;
+
+export const ArchetypeSchema = z.enum([
+  "dtc_consumer_product",
+  "saas",
+  "mobile_app",
+  "local_service",
+  "food_beverage",
+  "other",
+]);
+export type Archetype = z.infer<typeof ArchetypeSchema>;
+
+export const SalesModelSchema = z.enum(["one_time", "subscription", "usage", "marketplace_fee", "unsure"]);
+
+export const ClarifyingQuestionSchema = z.object({
+  id: z.string(),
+  question: z.string(),
+  why: z.string(),
+  answer: z.string().nullable(),
+});
+export type ClarifyingQuestion = z.infer<typeof ClarifyingQuestionSchema>;
+
 export const IdeaSchema = z.object({
   productName: z.string().default("unnamed"),
   oneLiner: z.string().default(""),
   description: z.string().default(""),
   targetBuyer: z.string().default(""),
   roughPriceCents: z.number().int().nonnegative().nullable().default(null),
+  salesModel: SalesModelSchema.default("unsure"),
   location: z.string().default(""),
   budgetCents: z.number().int().nonnegative().nullable().default(null),
   founderBackground: z.string().default(""),
   photoUrls: z.array(z.url()).default([]),
+  /** Set by the clarify job (at most 5). null means not generated yet. */
+  clarifyingQuestions: z.array(ClarifyingQuestionSchema).max(5).nullable().default(null),
 });
+export type Idea = z.infer<typeof IdeaSchema>;
+
+export const SegmentSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string(),
+  reachableCustomers: SourcedNumberSchema,
+});
+export type Segment = z.infer<typeof SegmentSchema>;
+
+/** What industry research proposed. The founder confirms or overrides it in Decide. */
+export const IndustryProposalSchema = z.object({
+  sector: SourcedTextSchema,
+  industry: SourcedTextSchema,
+  subindustry: SourcedTextSchema,
+  naicsCode: SourcedTextSchema,
+  archetype: ArchetypeSchema,
+  archetypeRationale: z.string(),
+  topDown: z.object({
+    tamUsd: SourcedNumberSchema,
+    samUsd: SourcedNumberSchema,
+    somUsd: SourcedNumberSchema,
+    method: z.string(),
+  }),
+  segments: z.array(SegmentSchema).min(1).max(5),
+  assumptions: z.array(z.string()),
+  researchedAt: z.iso.datetime(),
+});
+export type IndustryProposal = z.infer<typeof IndustryProposalSchema>;
 
 export const IndustrySchema = z.object({
+  proposal: IndustryProposalSchema.nullable().default(null),
+  /** Confirmed values (from the proposal or overridden by the founder). */
   sector: SourcedTextSchema.nullable().default(null),
   industry: SourcedTextSchema.nullable().default(null),
   subindustry: SourcedTextSchema.nullable().default(null),
   naicsCode: SourcedTextSchema.nullable().default(null),
-  archetype: z.string().nullable().default(null),
+  archetype: ArchetypeSchema.nullable().default(null),
   marketSize: z
     .object({
-      tam: sourcedFact(z.number()).nullable(),
-      sam: sourcedFact(z.number()).nullable(),
-      som: sourcedFact(z.number()).nullable(),
+      tam: SourcedNumberSchema,
+      sam: SourcedNumberSchema,
+      som: SourcedNumberSchema,
     })
     .nullable()
     .default(null),
-  beachhead: z.string().nullable().default(null),
+  beachhead: z
+    .object({ segmentId: z.string().nullable(), name: z.string(), description: z.string() })
+    .nullable()
+    .default(null),
+  /** Bottom up sizing: price times reachable customers. Founder editable assumptions. */
+  bottomUp: z
+    .object({ priceCents: z.number().int().nonnegative(), reachableCustomers: z.number().int().nonnegative() })
+    .nullable()
+    .default(null),
 });
+
+export const COMPETITOR_FACT_KEYS = [
+  "founded",
+  "hq",
+  "funding",
+  "pricePoints",
+  "positioning",
+  "channels",
+  "adStyle",
+  "reviewLove",
+  "reviewHate",
+  "strengths",
+  "weaknesses",
+] as const;
+export type CompetitorFactKey = (typeof COMPETITOR_FACT_KEYS)[number];
 
 export const CompetitorCardSchema = z.object({
   id: z.string(),
   name: z.string(),
   kind: z.enum(["direct", "indirect", "substitute"]),
   website: SourcedTextSchema.nullable(),
-  facts: z.record(z.string(), SourcedTextSchema),
+  facts: z.partialRecord(z.enum(COMPETITOR_FACT_KEYS), SourcedTextSchema),
 });
+export type CompetitorCard = z.infer<typeof CompetitorCardSchema>;
+
+export const MapPointSchema = z.object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100) });
 
 export const CompetitorsSchema = z.object({
   cards: z.array(CompetitorCardSchema).default([]),
+  researchedAt: z.iso.datetime().nullable().default(null),
+  suggestedAxes: z.array(z.object({ x: z.string(), y: z.string(), why: z.string() })).default([]),
+  /** AI estimated starting positions for the suggested axes. Labeled as estimates in the UI. */
+  suggestedPositions: z.record(z.string(), MapPointSchema).default({}),
   positioningMap: z
-    .object({ xAxis: z.string(), yAxis: z.string(), self: z.object({ x: z.number(), y: z.number() }) })
+    .object({
+      xAxis: z.string(),
+      yAxis: z.string(),
+      self: MapPointSchema,
+      competitors: z.record(z.string(), MapPointSchema),
+    })
     .nullable()
     .default(null),
   chosenRivalId: z.string().nullable().default(null),

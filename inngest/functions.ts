@@ -1,18 +1,17 @@
-import { PhaseIdSchema } from "@/lib/state/venture-state";
-import { runBuildDraftJob } from "@/lib/ventures/service";
 import { z } from "zod";
+import { runJob } from "@/lib/ventures/service";
 import { EVENTS, inngest } from "./client";
 
-const BuildDraftEvent = z.object({ jobId: z.uuid(), ventureId: z.uuid(), phase: PhaseIdSchema });
+const JobEvent = z.object({ jobId: z.uuid() });
 
-/** Build step: draft the phase deliverable with Claude outside the request cycle. */
-export const buildDraft = inngest.createFunction(
-  { id: "phase-build-draft", triggers: [{ event: EVENTS.buildDraftRequested }], retries: 2 },
+/** Runs any background AI job (research, questions, drafts) outside the request cycle. */
+export const ventureJob = inngest.createFunction(
+  { id: "venture-job", triggers: [{ event: EVENTS.jobRequested }], retries: 2 },
   async ({ event, step }) => {
-    const data = BuildDraftEvent.parse(event.data);
-    await step.run("generate-and-save-draft", () => runBuildDraftJob(data.jobId, data.ventureId, data.phase));
-    return { jobId: data.jobId };
+    const { jobId } = JobEvent.parse(event.data);
+    await step.run("run-job", () => runJob(jobId));
+    return { jobId };
   },
 );
 
-export const functions = [buildDraft];
+export const functions = [ventureJob];

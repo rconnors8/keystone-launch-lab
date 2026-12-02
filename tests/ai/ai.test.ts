@@ -2,11 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 import { costUsd } from "@/lib/ai/cost";
 import { createGenerator, resolveProvider, type UsageSink } from "@/lib/ai/generate";
 import { MODELS, ROUTES } from "@/lib/ai/models";
-import { commitmentNoteRequest, CommitmentNoteSchema } from "@/lib/ai/phases/phase0-placeholder";
 import { stableStringify } from "@/lib/ai/stable-json";
 import { DASH_PATTERN, stripDashes } from "@/lib/copy/dashes";
-import { applyDecision, completeLearn } from "@/lib/engine";
-import { placeholderPhase } from "@/lib/phases/placeholder";
+import { completeLearn, submitIntake } from "@/lib/engine";
+import { briefRequest, BriefSchema, clarifyRequest } from "@/lib/ai/phases/phase0";
+import { intake } from "../fixtures";
 import { newVenture } from "../helpers";
 
 describe("model config", () => {
@@ -43,29 +43,38 @@ describe("resolveProvider", () => {
 });
 
 describe("fake generator", () => {
-  const state = applyDecision(completeLearn(newVenture(), 0), { phase: 0, choiceId: "full_time" }, placeholderPhase.choiceRules);
+  const state = submitIntake(completeLearn(newVenture(), 0), { ...intake, salesModel: "unsure" });
 
   it("returns schema valid output and logs usage", async () => {
     const log = vi.fn<UsageSink>(async () => {});
     const gen = createGenerator(log, "fake");
-    const result = await gen(commitmentNoteRequest(state));
-    expect(CommitmentNoteSchema.safeParse(result.data).success).toBe(true);
-    expect(result.data.note).toContain("Go full time on savings".toLowerCase());
+    const result = await gen(briefRequest(state));
+    expect(BriefSchema.safeParse(result.data).success).toBe(true);
+    expect(result.data.brief).toContain("Sunrise Lemonade");
+    expect(result.sources).toEqual([]);
     expect(log).toHaveBeenCalledWith(
-      expect.objectContaining({ ventureId: "v1", provider: "fake", operation: "phase0.build.draft", costUsd: 0 }),
+      expect.objectContaining({ ventureId: "v1", provider: "fake", operation: "phase0.brief", costUsd: 0 }),
     );
+  });
+
+  it("asks about the sales model only when it is unclear", async () => {
+    const gen = createGenerator(async () => {}, "fake");
+    const unsure = await gen(clarifyRequest(state));
+    expect(unsure.data.questions[0]!.question).toMatch(/subscription/);
+    const clear = await gen(clarifyRequest(submitIntake(completeLearn(newVenture(), 0), intake)));
+    expect(clear.data.questions.some((q) => /subscription/.test(q.question))).toBe(false);
   });
 
   it("rejects output that fails the schema", async () => {
     const gen = createGenerator(async () => {}, "fake");
-    const req = { ...commitmentNoteRequest(state), fake: () => ({ note: "too short" }) };
+    const req = { ...briefRequest(state), fake: () => ({ brief: "too short" }) };
     await expect(gen(req)).rejects.toThrow(/schema/);
   });
 
-  it("fake note has no dashes", async () => {
+  it("fake text has no dashes", async () => {
     const gen = createGenerator(async () => {}, "fake");
-    const { data } = await gen(commitmentNoteRequest(state));
-    expect(DASH_PATTERN.test(data.note)).toBe(false);
+    const { data } = await gen(briefRequest(state));
+    expect(DASH_PATTERN.test(data.brief)).toBe(false);
   });
 });
 
@@ -85,8 +94,19 @@ describe("stripDashes", () => {
 describe("anthropic request shape", () => {
   it("builds a strict JSON schema from the Zod output schema", async () => {
     const { betaZodOutputFormat } = await import("@anthropic-ai/sdk/helpers/beta/zod");
-    const format = betaZodOutputFormat(CommitmentNoteSchema);
+    const format = betaZodOutputFormat(BriefSchema);
     expect(format.type).toBe("json_schema");
-    expect(JSON.stringify(format.schema)).toContain('"note"');
+    expect(JSON.stringify(format.schema)).toContain('"brief"');
+  });
+});
+
+describe("stripDashes keeps links and turns ranges into words", () => {
+  it("leaves URLs untouched", () => {
+    expect(stripDashes("See https://my-site.example/a-b for the self-serve plan")).toBe(
+      "See https://my-site.example/a-b for the self serve plan",
+    );
+  });
+  it("rewrites numeric ranges", () => {
+    expect(stripDashes("Teams of 20-200 people")).toBe("Teams of 20 to 200 people");
   });
 });

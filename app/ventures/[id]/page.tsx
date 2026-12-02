@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { PageLoading } from "@/components/page-loading";
 import { notFound } from "next/navigation";
 import { VentureDashboard } from "@/components/venture/dashboard";
-import { listSnapshots } from "@/lib/db/queries";
+import { activeJobs, listSnapshots } from "@/lib/db/queries";
 import { PHASES } from "@/lib/phases/catalog";
 import type { PhaseContent } from "@/lib/phases/definition";
 import { getPhaseDefinition } from "@/lib/phases/registry";
@@ -22,7 +22,7 @@ async function VenturePageContent(props: PageProps<"/ventures/[id]">) {
     throw e;
   }
 
-  const snapshots = await listSnapshots(user.id, id);
+  const [snapshots, jobs] = await Promise.all([listSnapshots(user.id, id), activeJobs(user.id, id)]);
   // Only serializable content goes to the client; scoring stays on the server.
   const contents: Record<number, PhaseContent> = {};
   for (const p of PHASES) {
@@ -35,6 +35,7 @@ async function VenturePageContent(props: PageProps<"/ventures/[id]">) {
       initial={ventureView(loaded.row)}
       contents={contents}
       snapshots={snapshots.map((s) => ({ ...s, createdAt: s.createdAt.toISOString() }))}
+      activeJobs={jobs.map((j) => ({ id: j.id, kind: j.kind, status: j.status, error: j.error }))}
     />
   );
 }

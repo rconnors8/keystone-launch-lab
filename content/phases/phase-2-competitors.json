@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "phase": 2,
+  "learn": {
+    "title": "Know who you are up against",
+    "paragraphs": [
+      "Direct competitors sell something like your product to the same customer. Indirect competitors solve the same problem a different way. The substitute is what people do today when they buy nothing at all.",
+      "Customers judge you against all three. A positioning map puts competitors on two axes that matter to your customer, like price and convenience, so you can see where the open space is.",
+      "Do not try to beat everyone. Pick one competitor to beat first and one gap to attack, and build your story around it."
+    ]
+  },
+  "decide": { "prompt": "Map the field and choose the competitor to beat first", "kind": "open" },
+  "build": {
+    "title": "Competitor battlecard",
+    "instructions": "The mentor drafts a battlecard from the research: where each competitor is strong, where they are weak, and how you win. Every claim must trace back to a sourced fact."
+  },
+  "react": {
+    "title": "How sharp is your edge?",
+    "intro": "Scored by rules on research coverage, sources and how specific your gap is."
+  }
+}

@@ -10,10 +10,14 @@ import type { VentureView } from "@/lib/ventures/view";
 import { HistoryPanel, type SnapshotItem } from "./history-panel";
 import { PhaseRail } from "./phase-rail";
 import { PhaseWorkspace } from "./phase-workspace";
+import { MentorPanel } from "./mentor-panel";
 import { ResourcePanel } from "./resource-panel";
+import type { JobStatus } from "./use-job";
 
 export type DashboardApi = {
   view: VentureView;
+  /** Jobs that were queued or running when the page loaded, so polling resumes after reload. */
+  activeJobs: JobStatus[];
   busy: boolean;
   error: string | null;
   act: (action: VentureAction) => Promise<VentureView | null>;
@@ -25,8 +29,10 @@ export function VentureDashboard({
   initial,
   contents,
   snapshots,
+  activeJobs,
 }: {
   initial: VentureView;
+  activeJobs: JobStatus[];
   contents: Record<number, PhaseContent>;
   snapshots: SnapshotItem[];
 }) {
@@ -73,7 +79,7 @@ export function VentureDashboard({
     setView(fresh);
   }, [view.id]);
 
-  const dashboard: DashboardApi = { view, busy, error, act, decide, refresh };
+  const dashboard: DashboardApi = { view, activeJobs, busy, error, act, decide, refresh };
 
   async function rewind(snapshotId: string) {
     const next = await act({ type: "rewind", snapshotId });
@@ -81,7 +87,7 @@ export function VentureDashboard({
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-6 lg:grid-cols-[240px_1fr_300px]">
+    <div className="mx-auto grid w-full max-w-7xl flex-1 gap-6 px-4 py-6 lg:grid-cols-[230px_1fr_320px]">
       <PhaseRail state={view.state} selected={viewPhase} onSelect={setViewPhase} />
       <div className="flex min-w-0 flex-col gap-4">
         <div>
@@ -108,6 +114,7 @@ export function VentureDashboard({
       </div>
       <aside className="flex flex-col gap-4">
         <ResourcePanel state={view.state} />
+        <MentorPanel ventureId={view.id} phase={viewPhase} />
         <HistoryPanel snapshots={snapshots} busy={busy} onRewind={rewind} />
       </aside>
     </div>

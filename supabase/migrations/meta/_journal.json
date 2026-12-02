@@ -15,6 +15,13 @@
       "when": 1795990328691,
       "tag": "20261129221208_auth_user_profile",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795991768327,
+      "tag": "20261129223608_research_cache",
+      "breakpoints": true
     }
   ]
 }

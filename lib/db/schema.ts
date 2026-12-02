@@ -261,3 +261,21 @@ export const usageLog = pgTable(
   (t) => [index("usage_venture_idx").on(t.ventureId)],
   // No policies: RLS on with no policy means only the server (postgres role) can read it.
 ).enableRLS();
+
+/**
+ * Research results cached for 7 days and shared across users when the query matches
+ * (spec: cost controls). Holds only public web research, never private venture data.
+ * Server only: RLS on, no policies.
+ */
+export const researchCache = pgTable(
+  "research_cache",
+  {
+    key: text("key").primaryKey(),
+    operation: text("operation").notNull(),
+    model: text("model").notNull(),
+    data: jsonb("data").notNull(),
+    sources: jsonb("sources").$type<{ url: string; title: string | null }[]>().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("research_cache_created_idx").on(t.createdAt)],
+).enableRLS();

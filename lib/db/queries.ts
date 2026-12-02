@@ -2,7 +2,17 @@ import "server-only";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { VentureStateSchema, type Effect, type PhaseId, type VentureState } from "@/lib/state/venture-state";
 import { db } from "./client";
-import { decisions, generationJobs, usageLog, ventureSnapshots, ventures } from "./schema";
+import {
+  competitors,
+  decisions,
+  generationJobs,
+  messages,
+  researchCache,
+  sources,
+  usageLog,
+  ventureSnapshots,
+  ventures,
+} from "./schema";
 
 /*
  * All reads and writes of user data go through here. Drizzle connects as the postgres role,
@@ -199,4 +209,104 @@ export async function ventureCostUsd(ventureId: string): Promise<number> {
     .from(usageLog)
     .where(eq(usageLog.ventureId, ventureId));
   return Number(row?.total ?? 0);
+}
+
+/* ---------- Research cache ---------- */
+
+export async function getCachedResearch(key: string, maxAgeDays: number) {
+  const [row] = await db
+    .select()
+    .from(researchCache)
+    .where(and(eq(researchCache.key, key), sql`${researchCache.createdAt} > now() - make_interval(days => ${maxAgeDays})`))
+    .limit(1);
+  return row ?? null;
+}
+
+export async function putCachedResearch(entry: typeof researchCache.$inferInsert) {
+  await db
+    .insert(researchCache)
+    .values(entry)
+    .onConflictDoUpdate({
+      target: researchCache.key,
+      set: { data: entry.data, sources: entry.sources, model: entry.model, createdAt: sql`now()` },
+    });
+}
+
+/* ---------- Sources and competitors (normalized copies of state facts) ---------- */
+
+export async function replaceResearchRows(
+  ventureId: string,
+  usedFor: string,
+  rows: {
+    sources: { url: string; title: string | null; retrievedAt: Date }[];
+    competitors?: { name: string; website: string | null; data: unknown; confidence: "high" | "medium" | "low" | "unverified" }[];
+  },
+) {
+  await db.transaction(async (tx) => {
+    await tx.delete(sources).where(and(eq(sources.ventureId, ventureId), eq(sources.usedFor, usedFor)));
+    if (rows.sources.length) {
+      await tx.insert(sources).values(rows.sources.map((s) => ({ ventureId, usedFor, ...s })));
+    }
+    if (rows.competitors) {
+      await tx.delete(competitors).where(eq(competitors.ventureId, ventureId));
+      if (rows.competitors.length) {
+        await tx.insert(competitors).values(rows.competitors.map((c) => ({ ventureId, ...c })));
+      }
+    }
+  });
+}
+
+export async function getJobInternal(jobId: string): Promise<JobRow | null> {
+  const [row] = await db.select().from(generationJobs).where(eq(generationJobs.id, jobId)).limit(1);
+  return row ?? null;
+}
+
+/** A queued or running job of this kind started in the last 15 minutes, if any. */
+export async function activeJob(ventureId: string, kind: string): Promise<JobRow | null> {
+  const [row] = await db
+    .select()
+    .from(generationJobs)
+    .where(
+      and(
+        eq(generationJobs.ventureId, ventureId),
+        eq(generationJobs.kind, kind),
+        sql`${generationJobs.status} in ('queued', 'running')`,
+        sql`${generationJobs.createdAt} > now() - interval '15 minutes'`,
+      ),
+    )
+    .orderBy(desc(generationJobs.createdAt))
+    .limit(1);
+  return row ?? null;
+}
+
+export async function activeJobs(userId: string, ventureId: string): Promise<JobRow[]> {
+  return db
+    .select({ job: generationJobs })
+    .from(generationJobs)
+    .innerJoin(ventures, eq(ventures.id, generationJobs.ventureId))
+    .where(
+      and(
+        eq(generationJobs.ventureId, ventureId),
+        eq(ventures.userId, userId),
+        sql`${generationJobs.status} in ('queued', 'running')`,
+        sql`${generationJobs.createdAt} > now() - interval '15 minutes'`,
+      ),
+    )
+    .then((rows) => rows.map((r) => r.job));
+}
+
+/* ---------- Mentor chat ---------- */
+
+export async function listMessages(ventureId: string, persona: string, limit = 40) {
+  const rows = await db
+    .select()
+    .from(messages)
+    .where(and(eq(messages.ventureId, ventureId), eq(messages.persona, persona)))
+    .orderBy(desc(messages.createdAt))
+    .limit(limit);
+  return rows.reverse();
+}
+
+export async function insertMessage(entry: typeof messages.$inferInsert) {
+  await db.insert(messages).values(entry);
 }

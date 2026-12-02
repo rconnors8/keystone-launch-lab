@@ -74,7 +74,7 @@ every phase so the user can rewind.
 /lib/ai/phases            one file per phase: prompt, output schema, fake output
 /lib/db                   Drizzle schema, client, queries (all user scoped)
 /lib/supabase             server client, session refresh for proxy.ts, getUser/requireUser
-/lib/jobs                 job dispatch (Inngest, or inline for local tests)
+/lib/jobs                 job kinds, handlers (AI call then pure apply), dispatch (Inngest or inline)
 /lib/copy/dashes.ts       no dash rule: pattern + normalizer for AI copy
 /lib/integrations         Higgsfield, Stripe, storage (from M4)
 /lib/exports              deck, plan, model and PDF builders (from M3)
@@ -135,7 +135,15 @@ proxy.ts                  Next 16 name for middleware: session refresh + /ventur
 - Schema changes: edit `lib/db/schema.ts`, run `pnpm db:generate`, then `pnpm db:reset` locally.
   Never hand edit generated migrations; add custom SQL with `drizzle-kit generate --custom`.
 - New AI call: add a row to `ROUTES` in `lib/ai/models.ts`, a file in `lib/ai/phases/` with a
-  Zod output schema and a deterministic `fake()`, and call `generateStructured`.
+  Zod output schema and a deterministic `fake()`, and call `generateStructured`
+  (`generateResearch` for web research). Real world facts use `AiFactSchema` and go through
+  `toSourcedText`/`toSourcedNumber`; never mark a fact sourced any other way.
+- Background AI work: add a kind in `lib/jobs/kinds.ts` and a handler in `lib/jobs/handlers.ts`.
+  Handlers call AI on a snapshot and return a pure `apply`; the service saves it with retry.
+- Client components must not return values from `useEffect` arrow bodies (Chromium's
+  `scrollIntoView` returns a Promise, which React then calls as cleanup). Always use braces.
+- Forms that depend on async results (research) mount only after the data exists, keyed by
+  its timestamp, so `useState` initial values are correct.
 - Commit messages: imperative, describe the why.
 
 ## Next.js 16 notes (differs from older training data)
@@ -166,18 +174,33 @@ Without `ANTHROPIC_API_KEY` the fake AI provider is used (deterministic, $0, sti
 
 ## Current milestone
 
-**Milestone 0, foundation: done** (branch `claude/milestone-0-foundation`). Next: **Milestone 1,
-the hook**: real phase 0 idea intake, phase 1 industry placement, phase 2 competitor research
-with Claude web search, sourced competitor cards, positioning map.
+**Milestone 1, the hook: done** (branch `claude/milestone-1-hook`, stacked on M0's PR).
+Next: **Milestone 2, the core business**: phase 3 customer discovery (personas from competitor
+review themes, simulated interviews with coaching), phase 4 product and pricing with unit
+economics, phase 5 financial model with XLSX export.
 
-M0 delivered: scaffold, magic link auth, 13 tables with RLS, venture state schema, pure engine
-(four step loop, unlock, revise with replay and stale marking, hardcore runway end, seeded
-variance, code scoring), AI layer with fake provider and usage logging, Inngest job for the Build
-draft, dashboard UI, placeholder phase in the phase 0 slot, 34 unit tests, 2 e2e tests.
+M1 delivered:
+- Phase 0 idea intake (form, up to 5 clarifying questions from Haiku, product brief from Sonnet).
+- Phase 1 industry placement: Opus with web search classifies (sector, industry, NAICS,
+  archetype) and sizes TAM/SAM/SOM; founder confirms or overrides and picks a beachhead;
+  bottom up sizing (price x reachable customers) in code; Sonnet summary.
+- Phase 2 competitor research: Opus with web search returns direct, indirect and substitute
+  cards; draggable positioning map; rival and gap decision; Sonnet battlecard;
+  `/ventures/[id]/battlecard` page.
+- Source checking: a fact is "sourced" only if its URL came back from web search or web fetch
+  in the same call (`lib/ai/facts.ts`); anything else is saved unverified with the reason.
+- 7 day shared research cache (`research_cache`), web search cost logged per search.
+- Streamed mentor chat (`/api/ventures/[id]/chat`), saved in `messages`.
+- Generic job system: `lib/jobs/kinds.ts` (kinds) + `lib/jobs/handlers.ts` (AI then pure apply),
+  one Inngest function `venture-job`.
+- Archetype starting cash defaults in `content/archetypes.json` (labeled assumptions).
+- The M0 placeholder phase is gone.
 
-Roadmap: M1 phases 0 to 2 (the hook) · M2 phases 3 to 5 · M3 plan + deck exports ·
-M4 brand + ad studio on Higgsfield · M5 launch sim, fundraising, rehearsal, outcome ·
-M6 Stripe, landing, beta.
+Not done in M1: product photo upload (deferred to M4, where ads use it); lessons are static,
+not yet tailored to the founder's industry; real Claude calls untested until a key is set.
+
+Roadmap: M2 phases 3 to 5 · M3 plan + deck exports · M4 brand + ad studio on Higgsfield ·
+M5 launch sim, fundraising, rehearsal, outcome · M6 Stripe, landing, beta.
 
 ## Open decisions log
 
@@ -192,4 +215,7 @@ Record answers to open questions here as they are decided.
   beside the spec's 13 sections. Money is integer cents.
 - 2026-11-29 (engineering call): starting cash without a stated budget is an assumed $5,000
   placeholder (labeled in the UI) until archetype defaults ship with benchmarks in M1.
+- 2026-11-29: Ship the spec's five archetypes plus "other" (dtc_consumer_product, saas,
+  mobile_app, local_service, food_beverage, other).
+- 2026-11-29: Budget moved from venture creation into the phase 0 intake.
 - Open: benchmark data source. Nothing is seeded because every row needs a real source.

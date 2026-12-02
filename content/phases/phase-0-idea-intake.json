@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "phase": 0,
+  "learn": {
+    "title": "A brief an investor can repeat",
+    "paragraphs": [
+      "Every plan starts with a product brief: who it is for, what problem it solves, how it works, and what it costs. If you cannot say it in one sentence, nobody else will be able to either.",
+      "Good briefs are specific. \"Busy parents\" is a guess. \"Parents of toddlers who pack lunches before 7am\" is a customer you can find, interview and sell to.",
+      "Write what you believe today. Later phases test every assumption against real competitors and simulated customers, and you can come back and change anything."
+    ]
+  },
+  "decide": { "prompt": "Tell us about your idea", "kind": "open" },
+  "build": {
+    "title": "Your product brief",
+    "instructions": "The mentor asks a few questions only where your answers change the simulation, then drafts a one page brief. Edit it until it is true, then approve it."
+  },
+  "react": {
+    "title": "How clear is your brief?",
+    "intro": "Scored by rules on how complete and specific your intake and brief are."
+  }
+}

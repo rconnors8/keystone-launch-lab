@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "note": "Starting cash defaults are assumptions used only when the founder gives no budget. They are placeholders until the sourced benchmark table ships, and the UI labels them as assumptions.",
+  "archetypes": [
+    { "id": "dtc_consumer_product", "label": "Consumer product sold online", "defaultStartingCashCents": 1000000 },
+    { "id": "saas", "label": "Software as a service", "defaultStartingCashCents": 500000 },
+    { "id": "mobile_app", "label": "Mobile app", "defaultStartingCashCents": 500000 },
+    { "id": "local_service", "label": "Local service business", "defaultStartingCashCents": 300000 },
+    { "id": "food_beverage", "label": "Food and beverage", "defaultStartingCashCents": 1000000 },
+    { "id": "other", "label": "Something else", "defaultStartingCashCents": 500000 }
+  ]
+}

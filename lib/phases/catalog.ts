@@ -13,8 +13,8 @@ export type PhaseMeta = {
 /** The 13 phases from the spec. User facing titles: no hyphens or em dashes. */
 export const PHASES: readonly PhaseMeta[] = [
   { id: 0, act: "Understand", title: "Idea intake", implemented: true },
-  { id: 1, act: "Understand", title: "Industry placement", implemented: false },
-  { id: 2, act: "Understand", title: "Competitor research", implemented: false },
+  { id: 1, act: "Understand", title: "Industry placement", implemented: true },
+  { id: 2, act: "Understand", title: "Competitor research", implemented: true },
   { id: 3, act: "Understand", title: "Customer discovery", implemented: false },
   { id: 4, act: "Design", title: "Product and pricing", implemented: false },
   { id: 5, act: "Design", title: "Financial model", implemented: false },
