@@ -11,9 +11,25 @@ function connectionString(): string {
   return url;
 }
 
-// Reuse one pool across hot reloads in development.
-const client = globalForDb.pgClient ?? postgres(connectionString(), { max: 10, prepare: false });
-if (process.env.NODE_ENV !== "production") globalForDb.pgClient = client;
+function createDb() {
+  // Reuse one pool across hot reloads in development.
+  const client = globalForDb.pgClient ?? postgres(connectionString(), { max: 10, prepare: false });
+  if (process.env.NODE_ENV !== "production") globalForDb.pgClient = client;
+  return drizzle(client, { schema });
+}
 
-export const db = drizzle(client, { schema });
-export type Db = typeof db;
+export type Db = ReturnType<typeof createDb>;
+
+let instance: Db | null = null;
+
+/**
+ * Connects on first use, not on import, so `next build` can collect routes without database
+ * secrets (for example on Netlify before environment variables are set).
+ */
+export const db: Db = new Proxy({} as Db, {
+  get(_target, prop) {
+    instance ??= createDb();
+    const value = Reflect.get(instance, prop, instance);
+    return typeof value === "function" ? value.bind(instance) : value;
+  },
+});
