@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 /**
  * Investor walkthrough: an autoplaying, scripted run through Keystone Launch Lab for screen
@@ -44,7 +44,7 @@ function Typed({ p, from, to, text }: { p: number; from: number; to: number; tex
 const ramp = (p: number, from: number, to: number) => Math.min(1, Math.max(0, (p - from) / (to - from)));
 
 function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`bg-card rounded-xl border p-5 shadow-sm ${className}`}>{children}</div>;
+  return <div className={`bg-card rounded-md border p-4 sm:p-5 ${className}`}>{children}</div>;
 }
 
 function Chip({ children, tone = "muted" }: { children: ReactNode; tone?: "muted" | "good" | "warn" | "primary" }) {
@@ -59,7 +59,7 @@ function Chip({ children, tone = "muted" }: { children: ReactNode; tone?: "muted
 
 function SampleTag() {
   return (
-    <span className="text-muted-foreground absolute top-3 right-4 text-[11px] tracking-wide uppercase">
+    <span className="text-muted-foreground mb-2 block font-mono text-[10px] tracking-[0.12em] uppercase sm:absolute sm:top-3 sm:right-4 sm:mb-0">
       Fictional example · sample data
     </span>
   );
@@ -118,7 +118,7 @@ function Resources({ cash = "$10,000", reputation = 50, morale = 70 }: { cash?: 
   return (
     <div className="grid grid-cols-2 gap-2">
       {items.map(([k, v]) => (
-        <div key={k} className="bg-muted/60 rounded-lg px-3 py-2">
+        <div key={k} className="bg-muted/60 rounded-md px-3 py-2">
           <div className="text-muted-foreground text-[11px]">{k}</div>
           <div className="text-sm font-semibold">{v}</div>
         </div>
@@ -139,13 +139,13 @@ const SCENES: Scene[] = [
     render: (p) => (
       <div className="flex h-full flex-col items-center justify-center gap-6 text-center">
         <Reveal p={p} at={0}>
-          <div className="text-primary text-sm font-semibold tracking-[0.3em] uppercase">Keystone Launch Lab</div>
+          <div className="text-primary font-mono text-xs tracking-[0.3em] uppercase sm:text-sm">Keystone Launch Lab</div>
         </Reveal>
         <Reveal p={p} at={0.1}>
-          <h1 className="max-w-4xl text-5xl font-semibold tracking-tight sm:text-6xl">Turn an idea into a pitch ready company.</h1>
+          <h1 className="max-w-4xl text-4xl font-medium tracking-tight sm:text-6xl">Turn an idea into a pitch ready company.</h1>
         </Reveal>
         <Reveal p={p} at={0.35}>
-          <p className="text-muted-foreground max-w-2xl text-xl">
+          <p className="text-muted-foreground max-w-2xl text-base sm:text-xl">
             A realistic startup simulation that researches real competitors, scores every decision, and hands the
             best ideas to the investors most likely to back them.
           </p>
@@ -161,7 +161,7 @@ const SCENES: Scene[] = [
     render: (p) => (
       <div className="flex h-full flex-col justify-center gap-8">
         <Reveal p={p} at={0}>
-          <h2 className="text-4xl font-semibold tracking-tight">The problem has three sides</h2>
+          <h2 className="text-2xl font-medium tracking-tight sm:text-4xl">The problem has three sides</h2>
         </Reveal>
         <div className="grid gap-5 md:grid-cols-3">
           {[
@@ -188,7 +188,7 @@ const SCENES: Scene[] = [
     render: (p) => (
       <div className="flex h-full flex-col justify-center gap-8">
         <Reveal p={p} at={0}>
-          <h2 className="text-4xl font-semibold tracking-tight">A guided path from idea to demo day</h2>
+          <h2 className="text-2xl font-medium tracking-tight sm:text-4xl">A guided path from idea to demo day</h2>
         </Reveal>
         <Reveal p={p} at={0.15}>
           <Panel>
@@ -198,7 +198,7 @@ const SCENES: Scene[] = [
         <div className="grid grid-cols-4 gap-3">
           {["Learn", "Decide", "Build", "React"].map((s, i) => (
             <Reveal key={s} p={p} at={0.45 + i * 0.1}>
-              <div className="bg-accent text-accent-foreground rounded-lg px-4 py-3 text-center font-semibold">{s}</div>
+              <div className="bg-accent text-accent-foreground rounded-md px-4 py-3 text-center font-semibold">{s}</div>
             </Reveal>
           ))}
         </div>
@@ -220,7 +220,7 @@ const SCENES: Scene[] = [
           <div className="text-muted-foreground mb-1 text-xs font-semibold tracking-wide uppercase">Phase 0 · Idea intake</div>
           <div className="mb-4 text-2xl font-semibold">Sprout Tag</div>
           <div className="text-muted-foreground text-xs">Your idea in one sentence</div>
-          <div className="bg-muted/50 mt-1 min-h-16 rounded-lg border p-3 text-lg">
+          <div className="bg-muted/50 mt-1 min-h-16 rounded-md border p-3 text-base sm:text-lg">
             <Typed p={p} from={0.02} to={0.3} text={IDEA} />
           </div>
           <Reveal p={p} at={0.35} className="mt-4">
@@ -232,7 +232,7 @@ const SCENES: Scene[] = [
             </ul>
           </Reveal>
           <Reveal p={p} at={0.68} className="mt-4">
-            <div className="rounded-lg border border-dashed p-3 text-sm">
+            <div className="rounded-md border border-dashed p-3 text-sm">
               <span className="font-semibold">Product brief ready.</span> Buyer: college students who meal prep on Sundays. Price to test: $19 for six tags.
             </div>
           </Reveal>
@@ -279,7 +279,7 @@ const SCENES: Scene[] = [
                 </Reveal>
               ))}
             </div>
-            <Reveal p={p} at={0.7} className="mt-5 rounded-lg border border-dashed p-3 text-sm">
+            <Reveal p={p} at={0.7} className="mt-5 rounded-md border border-dashed p-3 text-sm">
               <span className="font-semibold">Bottom up check, computed in code:</span> $19 price × 48,000 reachable students = $912,000 first year potential.
             </Reveal>
           </Panel>
@@ -297,7 +297,7 @@ const SCENES: Scene[] = [
         ["FreshLid", "Smart container lids", 80, 74],
         ["Keepr Labels", "Printable date labels", 26, 22],
         ["PantryPing", "Expiry tracking app, manual entry", 18, 40],
-        ["Tape and marker", "The substitute", 8, 8],
+        ["Tape and marker", "The substitute", 14, 10],
       ];
       const me = ramp(p, 0.55, 0.8);
       return (
@@ -319,7 +319,7 @@ const SCENES: Scene[] = [
             <Panel className="relative">
               <SampleTag />
               <div className="text-muted-foreground mb-2 text-xs font-semibold uppercase">Positioning map</div>
-              <div className="bg-muted/40 relative aspect-square rounded-lg border">
+              <div className="bg-muted/40 relative aspect-square rounded-md border">
                 <div className="text-muted-foreground absolute bottom-1 left-1/2 -translate-x-1/2 text-[11px]">Price →</div>
                 <div className="text-muted-foreground absolute top-1/2 left-1 -translate-y-1/2 -rotate-90 text-[11px]">Effortless →</div>
                 {rivals.map(([n, , x, y]) => (
@@ -353,10 +353,10 @@ const SCENES: Scene[] = [
     render: (p) => (
       <div className="mx-auto flex h-full max-w-3xl flex-col justify-center gap-4">
         <Reveal p={p} at={0.02} className="self-end">
-          <div className="bg-primary text-primary-foreground rounded-2xl rounded-br-sm px-4 py-3">How is my score worked out?</div>
+          <div className="bg-primary text-primary-foreground rounded-lg rounded-br-sm px-4 py-3">How is my score worked out?</div>
         </Reveal>
         <Reveal p={p} at={0.15}>
-          <div className="bg-card rounded-2xl rounded-bl-sm border px-4 py-3 leading-relaxed">
+          <div className="bg-card rounded-lg rounded-bl-sm border px-4 py-3 leading-relaxed">
             <Typed
               p={p}
               from={0.18}
@@ -390,7 +390,7 @@ const SCENES: Scene[] = [
       return (
         <div className="flex h-full flex-col justify-center gap-6">
           <Reveal p={p} at={0}>
-            <h2 className="text-4xl font-semibold tracking-tight">Readiness scorecard</h2>
+            <h2 className="text-2xl font-medium tracking-tight sm:text-4xl">Readiness scorecard</h2>
           </Reveal>
           <Panel className="relative space-y-4">
             <SampleTag />
@@ -433,9 +433,9 @@ const SCENES: Scene[] = [
       return (
         <div className="flex h-full flex-col justify-center gap-6">
           <Reveal p={p} at={0}>
-            <h2 className="text-4xl font-semibold tracking-tight">The founder walks away with a company in a box</h2>
+            <h2 className="text-2xl font-medium tracking-tight sm:text-4xl">The founder walks away with a company in a box</h2>
           </Reveal>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
             {items.map(([n, f], i) => (
               <Reveal key={n} p={p} at={0.1 + i * 0.07}>
                 <Panel className="flex items-center justify-between py-3">
@@ -468,14 +468,14 @@ const SCENES: Scene[] = [
       return (
         <div className="flex h-full flex-col justify-center gap-6">
           <Reveal p={p} at={0}>
-            <h2 className="text-4xl font-semibold tracking-tight">A filter investors can trust</h2>
+            <h2 className="text-2xl font-medium tracking-tight sm:text-4xl">A filter investors can trust</h2>
           </Reveal>
           <div className="space-y-2">
             {funnel.map(([label, n, w], i) => (
               <Reveal key={label} p={p} at={0.1 + i * 0.13} className="flex justify-center">
                 <div
-                  className={`flex items-center justify-between rounded-lg px-5 py-3 ${i === funnel.length - 1 ? "bg-primary text-primary-foreground" : "bg-accent text-accent-foreground"}`}
-                  style={{ width: `${Math.max(w, 36)}%` }}
+                  className={`flex w-full items-center justify-between gap-3 rounded-md px-4 py-2.5 text-sm sm:w-[var(--w)] sm:px-5 sm:py-3 sm:text-base ${i === funnel.length - 1 ? "bg-primary text-primary-foreground" : "bg-accent text-accent-foreground"}`}
+                  style={{ "--w": `${Math.max(w, 40)}%` } as CSSProperties}
                 >
                   <span className="font-medium">{label}</span>
                   <span className="font-semibold tabular-nums">{n}</span>
@@ -568,7 +568,7 @@ const SCENES: Scene[] = [
       return (
         <div className="flex h-full flex-col justify-center gap-6">
           <Reveal p={p} at={0}>
-            <h2 className="text-4xl font-semibold tracking-tight">A two sided marketplace with a built in filter</h2>
+            <h2 className="text-2xl font-medium tracking-tight sm:text-4xl">A two sided marketplace with a built in filter</h2>
           </Reveal>
           <div className="grid gap-5 md:grid-cols-3">
             {cols.map(([h, sub, bullets], i) => (
@@ -605,14 +605,14 @@ const SCENES: Scene[] = [
       return (
         <div className="flex h-full flex-col items-center justify-center gap-8">
           <Reveal p={p} at={0}>
-            <h2 className="text-4xl font-semibold tracking-tight">The flywheel</h2>
+            <h2 className="text-2xl font-medium tracking-tight sm:text-4xl">The flywheel</h2>
           </Reveal>
-          <div className="relative grid grid-cols-2 gap-x-40 gap-y-16">
+          <div className="relative grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-40 sm:gap-y-16">
             {steps.map((s, i) => {
               const order = [0, 1, 3, 2][i];
               return (
                 <Reveal key={s} p={p} at={0.12 + order * 0.15}>
-                  <div className="bg-accent text-accent-foreground w-60 rounded-xl px-5 py-4 text-center font-semibold">{s}</div>
+                  <div className="bg-accent text-accent-foreground w-36 rounded-md px-3 py-3 text-center text-sm font-medium sm:w-60 sm:px-5 sm:py-4 sm:text-base">{s}</div>
                 </Reveal>
               );
             })}
@@ -641,7 +641,7 @@ const SCENES: Scene[] = [
       return (
         <div className="flex h-full flex-col justify-center gap-6">
           <Reveal p={p} at={0}>
-            <h2 className="text-4xl font-semibold tracking-tight">Where we are</h2>
+            <h2 className="text-2xl font-medium tracking-tight sm:text-4xl">Where we are</h2>
           </Reveal>
           <div className="space-y-3">
             {rows.map(([k, v, tone], i) => (
@@ -667,12 +667,12 @@ const SCENES: Scene[] = [
     render: (p) => (
       <div className="flex h-full flex-col items-center justify-center gap-6 text-center">
         <Reveal p={p} at={0}>
-          <div className="text-primary text-sm font-semibold tracking-[0.3em] uppercase">Keystone Launch Lab</div>
+          <div className="text-primary font-mono text-xs tracking-[0.3em] uppercase sm:text-sm">Keystone Launch Lab</div>
         </Reveal>
         <Reveal p={p} at={0.12}>
-          <h1 className="max-w-4xl text-5xl font-semibold tracking-tight">Where good ideas get built, tested and funded.</h1>
+          <h1 className="max-w-4xl text-4xl font-medium tracking-tight sm:text-5xl">Where good ideas get built, tested and funded.</h1>
         </Reveal>
-        <Reveal p={p} at={0.4} className="grid grid-cols-3 gap-6 text-left">
+        <Reveal p={p} at={0.4} className="grid grid-cols-1 gap-4 text-center sm:grid-cols-3 sm:gap-6 sm:text-left">
           {[
             ["Founders", "a real company, not just an idea"],
             ["Investors", "vetted deal flow that fits"],
@@ -695,6 +695,7 @@ export function DemoPlayer() {
   const [speed, setSpeed] = useState(1);
   const [chrome, setChrome] = useState(true);
   const last = useRef<number | null>(null);
+  const stage = useRef<HTMLDivElement>(null);
 
   const { index, elapsed } = pos;
   const scene = SCENES[index]!;
@@ -737,6 +738,14 @@ export function DemoPlayer() {
     };
   }, [playing, speed]);
 
+  // On small screens a scene can be taller than the stage: glide down as it plays.
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const room = el.scrollHeight - el.clientHeight;
+    el.scrollTop = room > 0 ? room * ramp(p, 0.35, 0.9) : 0;
+  }, [p, index]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === " ") {
@@ -759,24 +768,24 @@ export function DemoPlayer() {
 
   return (
     <div className="bg-background fixed inset-0 z-50 flex flex-col">
-      <div className="flex items-center justify-between px-8 pt-5">
-        <div className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">{scene.chapter}</div>
+      <div className="flex items-center justify-between px-5 pt-4 sm:px-8 sm:pt-5">
+        <div className="text-muted-foreground font-mono text-xs tracking-[0.12em] uppercase">{scene.chapter}</div>
         <div className="text-muted-foreground text-xs tabular-nums">
           {index + 1} / {SCENES.length}
         </div>
       </div>
 
-      <div className="mx-auto w-full max-w-6xl flex-1 overflow-hidden px-8 py-6">
+      <div ref={stage} className="mx-auto w-full max-w-6xl flex-1 overflow-y-auto px-5 py-4 sm:px-8 sm:py-6">
         <div key={index} className="h-full">
           {scene.render(p)}
         </div>
       </div>
 
-      <div className="px-8 pb-4">
-        <div className="mx-auto max-w-4xl text-center text-lg leading-snug">{scene.caption}</div>
+      <div className="px-5 pt-2 pb-3 sm:px-8 sm:pb-4">
+        <div className="mx-auto max-w-4xl text-center text-sm leading-snug sm:text-lg">{scene.caption}</div>
       </div>
 
-      <div className="flex gap-1 px-8 pb-4">
+      <div className="flex gap-1 px-5 pb-3 sm:px-8 sm:pb-4">
         {SCENES.map((s, i) => (
           <button
             key={i}
@@ -791,20 +800,20 @@ export function DemoPlayer() {
       </div>
 
       {chrome ? (
-        <div className="text-muted-foreground flex items-center justify-center gap-3 pb-5 text-sm">
-          <button type="button" className="hover:text-foreground rounded-md border px-3 py-1" onClick={() => go(index - 1)}>
+        <div className="text-muted-foreground flex items-center justify-center gap-2 pb-4 font-mono text-xs tracking-[0.1em] uppercase sm:gap-3 sm:pb-5">
+          <button type="button" className="hover:text-foreground rounded-sm border px-3 py-1.5" onClick={() => go(index - 1)}>
             Back
           </button>
-          <button type="button" className="bg-primary text-primary-foreground rounded-md px-4 py-1 font-medium" onClick={togglePlay}>
+          <button type="button" className="bg-primary text-primary-foreground rounded-sm px-4 py-1.5" onClick={togglePlay}>
             {atEnd ? "Replay" : playing ? "Pause" : "Play"}
           </button>
-          <button type="button" className="hover:text-foreground rounded-md border px-3 py-1" onClick={() => go(index + 1)}>
+          <button type="button" className="hover:text-foreground rounded-sm border px-3 py-1.5" onClick={() => go(index + 1)}>
             Next
           </button>
-          <button type="button" className="hover:text-foreground rounded-md border px-3 py-1 tabular-nums" onClick={() => setSpeed((s) => (s === 1 ? 2 : s === 2 ? 4 : 1))}>
+          <button type="button" className="hover:text-foreground rounded-sm border px-3 py-1.5 tabular-nums" onClick={() => setSpeed((s) => (s === 1 ? 2 : s === 2 ? 4 : 1))}>
             {speed}x
           </button>
-          <span className="ml-2 text-xs">Space play or pause · arrows skip · F speed · H hide controls · R restart</span>
+          <span className="ml-2 hidden text-xs lg:inline">Space play or pause · arrows skip · F speed · H hide controls · R restart</span>
         </div>
       ) : null}
     </div>
