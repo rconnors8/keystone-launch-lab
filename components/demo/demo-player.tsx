@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode, type TouchEvent } from "react";
 
 /**
  * Investor walkthrough: an autoplaying, scripted run through Keystone Launch Lab for screen
@@ -22,7 +23,7 @@ function Reveal({ p, at, children, className = "" }: { p: number; at: number; ch
   const on = p >= at;
   return (
     <div
-      className={`transition-all duration-700 ease-out ${on ? "translate-y-0 opacity-100" : "translate-y-3 opacity-0"} ${className}`}
+      className={`transition-all duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)] ${on ? "translate-y-0 opacity-100 blur-0" : "translate-y-4 opacity-0 blur-sm"} ${className}`}
     >
       {children}
     </div>
@@ -36,7 +37,7 @@ function Typed({ p, from, to, text }: { p: number; from: number; to: number; tex
   return (
     <span>
       {text.slice(0, n)}
-      {f < 1 && f > 0 ? <span className="animate-pulse">|</span> : null}
+      {f < 1 && f > 0 ? <span className="text-primary animate-pulse">▍</span> : null}
     </span>
   );
 }
@@ -44,17 +45,17 @@ function Typed({ p, from, to, text }: { p: number; from: number; to: number; tex
 const ramp = (p: number, from: number, to: number) => Math.min(1, Math.max(0, (p - from) / (to - from)));
 
 function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`bg-card rounded-md border p-4 sm:p-5 ${className}`}>{children}</div>;
+  return <div className={`bg-card/80 rounded-md border p-4 shadow-[inset_0_1px_0_oklch(1_0_0/6%)] backdrop-blur-sm sm:p-5 ${className}`}>{children}</div>;
 }
 
 function Chip({ children, tone = "muted" }: { children: ReactNode; tone?: "muted" | "good" | "warn" | "primary" }) {
   const tones = {
     muted: "bg-muted text-muted-foreground",
     good: "bg-[color:var(--success)]/15 text-[color:var(--success)]",
-    warn: "bg-[color:var(--warning)]/20 text-amber-700 dark:text-amber-300",
+    warn: "bg-[color:var(--warning)]/15 text-[color:var(--warning)]",
     primary: "bg-primary/10 text-primary",
   };
-  return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${tones[tone]}`}>{children}</span>;
+  return <span className={`inline-flex items-center rounded-sm px-2 py-0.5 font-mono text-[10px] tracking-[0.1em] uppercase sm:text-[11px] ${tones[tone]}`}>{children}</span>;
 }
 
 function SampleTag() {
@@ -89,9 +90,9 @@ function PhaseRail({ active, live = 3 }: { active: number; live?: number }) {
                   title={t}
                   className={`flex h-7 w-7 items-center justify-center rounded-md text-xs font-semibold transition-colors duration-500 ${
                     state === "done"
-                      ? "bg-[color:var(--success)] text-white"
+                      ? "bg-[color:var(--success)]/20 text-[color:var(--success)]"
                       : state === "active"
-                        ? "bg-primary text-primary-foreground ring-primary/30 ring-4"
+                        ? "bg-primary text-primary-foreground ring-primary/30 shadow-[0_0_18px_var(--primary)] ring-4"
                         : id < live
                           ? "bg-muted text-foreground"
                           : "bg-muted text-muted-foreground/60"
@@ -142,7 +143,7 @@ const SCENES: Scene[] = [
           <div className="text-primary font-mono text-xs tracking-[0.3em] uppercase sm:text-sm">Keystone Launch Lab</div>
         </Reveal>
         <Reveal p={p} at={0.1}>
-          <h1 className="max-w-4xl text-4xl font-medium tracking-tight sm:text-6xl">Turn an idea into a pitch ready company.</h1>
+          <h1 className="max-w-4xl text-4xl font-medium tracking-tight sm:text-6xl">Turn an idea into a <span className="text-shimmer">pitch ready company.</span></h1>
         </Reveal>
         <Reveal p={p} at={0.35}>
           <p className="text-muted-foreground max-w-2xl text-base sm:text-xl">
@@ -198,7 +199,7 @@ const SCENES: Scene[] = [
         <div className="grid grid-cols-4 gap-3">
           {["Learn", "Decide", "Build", "React"].map((s, i) => (
             <Reveal key={s} p={p} at={0.45 + i * 0.1}>
-              <div className="bg-accent text-accent-foreground rounded-md px-4 py-3 text-center font-semibold">{s}</div>
+              <div className={`rounded-md border px-2 py-3 text-center font-mono text-[11px] tracking-[0.12em] uppercase transition-colors duration-500 sm:px-4 sm:text-sm ${Math.floor(ramp(p, 0.5, 0.95) * 4) === i ? "border-primary bg-primary/15 text-primary shadow-[0_0_20px_-4px_var(--primary)]" : "bg-accent text-accent-foreground"}`}>{s}</div>
             </Reveal>
           ))}
         </div>
@@ -274,7 +275,7 @@ const SCENES: Scene[] = [
                     <Chip tone={tone}>{tone === "good" ? "Sourced: 2 links" : "Unverified: founder estimate"}</Chip>
                   </div>
                   <div className="bg-muted h-3 overflow-hidden rounded-full">
-                    <div className="bg-primary h-full rounded-full transition-all duration-1000" style={{ width: `${w * ramp(p, 0.25 + i * 0.12, 0.5 + i * 0.12) * 100}%` }} />
+                    <div className="bg-primary h-full rounded-full shadow-[0_0_12px_var(--primary)] transition-all duration-1000" style={{ width: `${w * ramp(p, 0.25 + i * 0.12, 0.5 + i * 0.12) * 100}%` }} />
                   </div>
                 </Reveal>
               ))}
@@ -319,12 +320,12 @@ const SCENES: Scene[] = [
             <Panel className="relative">
               <SampleTag />
               <div className="text-muted-foreground mb-2 text-xs font-semibold uppercase">Positioning map</div>
-              <div className="bg-muted/40 relative aspect-square rounded-md border">
+              <div className="grid-bg-static bg-muted/30 relative aspect-square rounded-md border">
                 <div className="text-muted-foreground absolute bottom-1 left-1/2 -translate-x-1/2 text-[11px]">Price →</div>
                 <div className="text-muted-foreground absolute top-1/2 left-1 -translate-y-1/2 -rotate-90 text-[11px]">Effortless →</div>
                 {rivals.map(([n, , x, y]) => (
                   <div key={n} className="absolute flex -translate-x-1/2 translate-y-1/2 flex-col items-center" style={{ left: `${x}%`, bottom: `${y}%` }}>
-                    <div className="bg-muted-foreground h-3 w-3 rounded-full" />
+                    <div className="bg-muted-foreground/80 h-3 w-3 rounded-full" />
                     <div className="text-muted-foreground mt-1 text-[11px] whitespace-nowrap">{n}</div>
                   </div>
                 ))}
@@ -332,7 +333,7 @@ const SCENES: Scene[] = [
                   className="absolute flex -translate-x-1/2 translate-y-1/2 flex-col items-center transition-all duration-700"
                   style={{ left: `${50 - 16 * me}%`, bottom: `${50 + 28 * me}%`, opacity: p > 0.5 ? 1 : 0 }}
                 >
-                  <div className="bg-primary ring-primary/30 h-4 w-4 rounded-full ring-4" />
+                  <div className="bg-primary ring-primary/30 ping-dot h-4 w-4 rounded-full shadow-[0_0_16px_var(--primary)] ring-4" />
                   <div className="text-primary mt-1 text-xs font-semibold whitespace-nowrap">Sprout Tag</div>
                 </div>
               </div>
@@ -401,12 +402,12 @@ const SCENES: Scene[] = [
                   <span className="font-semibold tabular-nums">{Math.round(v * ramp(p, 0.1 + i * 0.06, 0.45 + i * 0.06))}</span>
                 </div>
                 <div className="bg-muted h-2.5 rounded-full">
-                  <div className="h-full rounded-full bg-[color:var(--success)]" style={{ width: `${v * ramp(p, 0.1 + i * 0.06, 0.45 + i * 0.06)}%` }} />
+                  <div className="h-full rounded-full bg-[color:var(--success)] shadow-[0_0_10px_var(--success)]" style={{ width: `${v * ramp(p, 0.1 + i * 0.06, 0.45 + i * 0.06)}%` }} />
                 </div>
               </div>
             ))}
             <Reveal p={p} at={0.8} className="text-center text-lg font-semibold">
-              Overall readiness: 79 of 100
+              Overall readiness: <span className="text-primary">79</span> of 100
             </Reveal>
           </Panel>
         </div>
@@ -474,7 +475,7 @@ const SCENES: Scene[] = [
             {funnel.map(([label, n, w], i) => (
               <Reveal key={label} p={p} at={0.1 + i * 0.13} className="flex justify-center">
                 <div
-                  className={`flex w-full items-center justify-between gap-3 rounded-md px-4 py-2.5 text-sm sm:w-[var(--w)] sm:px-5 sm:py-3 sm:text-base ${i === funnel.length - 1 ? "bg-primary text-primary-foreground" : "bg-accent text-accent-foreground"}`}
+                  className={`flex w-full items-center justify-between gap-3 rounded-md border px-4 py-2.5 text-sm sm:w-[var(--w)] sm:px-5 sm:py-3 sm:text-base ${i === funnel.length - 1 ? "bg-primary text-primary-foreground border-primary shadow-[0_0_40px_-8px_var(--primary)]" : "bg-accent/70 text-accent-foreground"}`}
                   style={{ "--w": `${Math.max(w, 40)}%` } as CSSProperties}
                 >
                   <span className="font-medium">{label}</span>
@@ -504,7 +505,7 @@ const SCENES: Scene[] = [
       return (
         <div className="grid h-full items-center gap-6 md:grid-cols-[300px_1fr]">
           <Reveal p={p} at={0}>
-            <Panel className="relative">
+            <Panel className="beam relative">
               <div className="text-muted-foreground text-xs font-semibold uppercase">Qualified venture</div>
               <div className="mt-1 text-2xl font-semibold">Sprout Tag</div>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -612,12 +613,12 @@ const SCENES: Scene[] = [
               const order = [0, 1, 3, 2][i];
               return (
                 <Reveal key={s} p={p} at={0.12 + order * 0.15}>
-                  <div className="bg-accent text-accent-foreground w-36 rounded-md px-3 py-3 text-center text-sm font-medium sm:w-60 sm:px-5 sm:py-4 sm:text-base">{s}</div>
+                  <div className="bg-accent/80 text-accent-foreground w-36 rounded-md border px-3 py-3 text-center text-sm font-medium backdrop-blur sm:w-60 sm:px-5 sm:py-4 sm:text-base">{s}</div>
                 </Reveal>
               );
             })}
             <div
-              className="border-primary/40 pointer-events-none absolute inset-0 m-auto h-24 w-24 rounded-full border-4 border-dashed"
+              className="border-primary/50 pointer-events-none absolute inset-0 m-auto h-24 w-24 rounded-full border-2 border-dashed shadow-[0_0_40px_-6px_var(--primary)]"
               style={{ transform: `rotate(${p * 360}deg)` }}
             />
           </div>
@@ -670,7 +671,7 @@ const SCENES: Scene[] = [
           <div className="text-primary font-mono text-xs tracking-[0.3em] uppercase sm:text-sm">Keystone Launch Lab</div>
         </Reveal>
         <Reveal p={p} at={0.12}>
-          <h1 className="max-w-4xl text-4xl font-medium tracking-tight sm:text-5xl">Where good ideas get built, tested and funded.</h1>
+          <h1 className="max-w-4xl text-4xl font-medium tracking-tight sm:text-5xl">Where good ideas get <span className="text-shimmer">built, tested and funded.</span></h1>
         </Reveal>
         <Reveal p={p} at={0.4} className="grid grid-cols-1 gap-4 text-center sm:grid-cols-3 sm:gap-6 sm:text-left">
           {[
@@ -766,51 +767,95 @@ export function DemoPlayer() {
     };
   }, [go, index, togglePlay]);
 
+  // Swipe left or right to change scenes on touch screens.
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: TouchEvent) => {
+    const t = e.touches[0];
+    if (t) touch.current = { x: t.clientX, y: t.clientY };
+  };
+  const onTouchEnd = (e: TouchEvent) => {
+    const start = touch.current;
+    const t = e.changedTouches[0];
+    touch.current = null;
+    if (!start || !t) return;
+    const dx = t.clientX - start.x;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(t.clientY - start.y) * 1.5) go(index + (dx < 0 ? 1 : -1));
+  };
+
+  const btn = "hover:text-foreground hover:border-primary/50 flex h-9 items-center rounded-sm border px-3 transition-colors";
+
   return (
-    <div className="bg-background fixed inset-0 z-50 flex flex-col">
-      <div className="flex items-center justify-between px-5 pt-4 sm:px-8 sm:pt-5">
-        <div className="text-muted-foreground font-mono text-xs tracking-[0.12em] uppercase">{scene.chapter}</div>
-        <div className="text-muted-foreground text-xs tabular-nums">
-          {index + 1} / {SCENES.length}
+    <div className="bg-background fixed inset-0 z-50 flex flex-col overflow-hidden" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="grid-bg absolute inset-0 opacity-70" />
+        <div className="aurora absolute -top-24 left-1/2 h-[380px] w-[680px] max-w-[120vw] -translate-x-1/2" />
+        <div className="scanline absolute inset-x-0 top-0 h-48 opacity-40" />
+      </div>
+
+      <div className="relative flex items-center justify-between px-5 pt-4 sm:px-8 sm:pt-5">
+        <Link href="/" className="flex items-center gap-2 text-sm font-semibold tracking-tight">
+          <svg viewBox="0 0 32 32" fill="none" aria-hidden className="h-5 w-5">
+            <path d="M6 7h20l-5 19H11L6 7Z" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" />
+            <path d="M13 13h6" stroke="var(--primary)" strokeWidth="2.6" strokeLinecap="round" />
+          </svg>
+          <span className="hidden sm:inline">Keystone <span className="text-muted-foreground font-normal">Launch Lab</span></span>
+        </Link>
+        <div className="text-muted-foreground flex items-center gap-2 font-mono text-[11px] tracking-[0.12em] uppercase">
+          <span className={`bg-primary h-1.5 w-1.5 rounded-full ${playing && !atEnd ? "ping-dot" : ""}`} />
+          {scene.chapter}
+        </div>
+        <div className="text-muted-foreground font-mono text-xs tabular-nums">
+          {String(index + 1).padStart(2, "0")} / {SCENES.length}
         </div>
       </div>
 
-      <div ref={stage} className="mx-auto w-full max-w-6xl flex-1 overflow-y-auto px-5 py-4 sm:px-8 sm:py-6">
-        <div key={index} className="h-full">
+      <div ref={stage} className="relative mx-auto w-full max-w-6xl flex-1 overflow-y-auto px-5 py-4 sm:px-8 sm:py-6">
+        <div key={index} className="scene-in h-full">
           {scene.render(p)}
         </div>
       </div>
 
-      <div className="px-5 pt-2 pb-3 sm:px-8 sm:pb-4">
-        <div className="mx-auto max-w-4xl text-center text-sm leading-snug sm:text-lg">{scene.caption}</div>
+      <div className="relative px-5 pt-2 pb-3 sm:px-8 sm:pb-4">
+        <div key={index} className="rise mx-auto max-w-4xl text-center text-sm leading-snug sm:text-lg">
+          {scene.caption}
+        </div>
       </div>
 
-      <div className="flex gap-1 px-5 pb-3 sm:px-8 sm:pb-4">
+      <div className="relative flex gap-1 px-5 pb-3 sm:px-8 sm:pb-4">
         {SCENES.map((s, i) => (
           <button
             key={i}
             type="button"
             aria-label={`Go to ${s.title}`}
             onClick={() => go(i)}
-            className="bg-muted h-1.5 flex-1 overflow-hidden rounded-full"
+            className="group flex h-4 flex-1 items-center"
           >
-            <div className="bg-primary h-full" style={{ width: `${i < index ? 100 : i === index ? p * 100 : 0}%` }} />
+            <span className="bg-muted block h-1 w-full overflow-hidden rounded-full transition-all group-hover:h-1.5">
+              <span
+                className="bg-primary block h-full shadow-[0_0_10px_var(--primary)]"
+                style={{ width: `${i < index ? 100 : i === index ? p * 100 : 0}%` }}
+              />
+            </span>
           </button>
         ))}
       </div>
 
       {chrome ? (
-        <div className="text-muted-foreground flex items-center justify-center gap-2 pb-4 font-mono text-xs tracking-[0.1em] uppercase sm:gap-3 sm:pb-5">
-          <button type="button" className="hover:text-foreground rounded-sm border px-3 py-1.5" onClick={() => go(index - 1)}>
+        <div className="text-muted-foreground relative flex items-center justify-center gap-2 pb-[max(1rem,env(safe-area-inset-bottom))] font-mono text-xs tracking-[0.1em] uppercase sm:gap-3 sm:pb-5">
+          <button type="button" className={btn} onClick={() => go(index - 1)}>
             Back
           </button>
-          <button type="button" className="bg-primary text-primary-foreground rounded-sm px-4 py-1.5" onClick={togglePlay}>
+          <button
+            type="button"
+            className="bg-primary text-primary-foreground flex h-9 items-center rounded-sm px-5 shadow-[0_0_24px_-6px_var(--primary)] transition hover:brightness-110"
+            onClick={togglePlay}
+          >
             {atEnd ? "Replay" : playing ? "Pause" : "Play"}
           </button>
-          <button type="button" className="hover:text-foreground rounded-sm border px-3 py-1.5" onClick={() => go(index + 1)}>
+          <button type="button" className={btn} onClick={() => go(index + 1)}>
             Next
           </button>
-          <button type="button" className="hover:text-foreground rounded-sm border px-3 py-1.5 tabular-nums" onClick={() => setSpeed((s) => (s === 1 ? 2 : s === 2 ? 4 : 1))}>
+          <button type="button" className={`${btn} tabular-nums`} onClick={() => setSpeed((s) => (s === 1 ? 2 : s === 2 ? 4 : 1))}>
             {speed}x
           </button>
           <span className="ml-2 hidden text-xs lg:inline">Space play or pause · arrows skip · F speed · H hide controls · R restart</span>

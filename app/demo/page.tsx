@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DemoPlayer } from "@/components/demo/demo-player";
 
 export const metadata: Metadata = {
-  title: "Investor walkthrough · Keystone Launch Lab",
+  title: "Investor walkthrough",
   description: "A guided run through Keystone Launch Lab with a fictional example venture.",
 };
 

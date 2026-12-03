@@ -118,3 +118,145 @@
     @apply bg-card rounded-md border;
   }
 }
+
+/* ───────────── Motion system ─────────────
+   Futuristic but calm: blur fades, flowing dashes, a sweeping beam, a drifting grid.
+   Everything switches off under prefers-reduced-motion. */
+
+@property --beam {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); filter: blur(8px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes scene-in {
+  from { opacity: 0; transform: scale(0.97); filter: blur(12px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+@keyframes dash-flow { to { stroke-dashoffset: -24; } }
+@keyframes grid-drift { to { background-position: 48px 48px, 48px 48px; } }
+@keyframes aurora {
+  0%, 100% { transform: translate(-10%, -6%) scale(1); opacity: 0.55; }
+  50% { transform: translate(8%, 6%) scale(1.15); opacity: 0.85; }
+}
+@keyframes beam-spin { to { --beam: 360deg; } }
+@keyframes scan {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes ping-soft {
+  0% { transform: scale(1); opacity: 0.7; }
+  80%, 100% { transform: scale(2.6); opacity: 0; }
+}
+@keyframes row-scan {
+  0%, 100% { background-color: transparent; }
+  10%, 30% { background-color: color-mix(in oklch, var(--primary) 14%, transparent); }
+}
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes sweep { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(220%) skewX(-20deg); } }
+
+@layer components {
+  /* Scroll reveal: hidden only when JS is on, shown when ScrollReveal adds .in. */
+  .js .rv { opacity: 0; transform: translateY(22px); filter: blur(8px); }
+  .js .rv.in {
+    opacity: 1; transform: none; filter: blur(0);
+    transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.9s ease;
+    transition-delay: var(--d, 0ms);
+  }
+  /* Bars grow from zero once their section is revealed. */
+  .js .rv .grow { transform: scaleX(0); transform-origin: left; }
+  .js .rv.in .grow { transform: scaleX(1); transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: calc(var(--d, 0ms) + var(--gd, 200ms)); }
+
+  .rise { animation: rise-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+  .scene-in { animation: scene-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+  /* Headline gradient that slowly shimmers. */
+  .text-shimmer {
+    background-image: linear-gradient(90deg, var(--foreground) 0%, var(--primary) 30%, #9cc8ff 45%, var(--foreground) 60%, var(--foreground) 100%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: shimmer 6s linear infinite;
+  }
+
+  /* Blueprint grid that drifts, faded out at the edges. */
+  .grid-bg {
+    background-image:
+      linear-gradient(oklch(1 0 0 / 5%) 1px, transparent 1px),
+      linear-gradient(90deg, oklch(1 0 0 / 5%) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black 30%, transparent 75%);
+    animation: grid-drift 14s linear infinite;
+  }
+  .aurora {
+    background: radial-gradient(closest-side, color-mix(in oklch, var(--primary) 45%, transparent), transparent 70%);
+    filter: blur(40px);
+    animation: aurora 12s ease-in-out infinite;
+  }
+  .scanline {
+    background: linear-gradient(to bottom, transparent, color-mix(in oklch, var(--primary) 18%, transparent), transparent);
+    animation: scan 7s linear infinite;
+  }
+
+  /* Rotating light around a panel's border. */
+  .beam { position: relative; isolation: isolate; }
+  .beam::before {
+    content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; z-index: -1;
+    background: conic-gradient(from var(--beam), transparent 0 70%, var(--primary) 85%, #9cc8ff 92%, transparent 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: beam-spin 5s linear infinite;
+  }
+
+  .dash-flow { stroke-dasharray: 4 6; animation: dash-flow 1.2s linear infinite; }
+  .caret::after { content: "▍"; margin-left: 2px; color: var(--primary); animation: blink 1s steps(1) infinite; }
+  .ping-dot { position: relative; }
+  .ping-dot::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit;
+    animation: ping-soft 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  .row-scan { animation: row-scan 6s ease-in-out infinite; animation-delay: var(--d, 0ms); }
+  .float { animation: float-y 6s ease-in-out infinite; animation-delay: var(--d, 0ms); }
+
+  /* Light sweep across primary buttons on hover. */
+  .btn-primary { position: relative; overflow: hidden; }
+  .btn-primary::after {
+    content: ""; position: absolute; inset: 0; width: 40%;
+    background: linear-gradient(90deg, transparent, oklch(1 0 0 / 45%), transparent);
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  .btn-primary:hover::after { animation: sweep 0.9s ease; }
+
+  .lift { transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.4s, box-shadow 0.4s; }
+  .lift:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in oklch, var(--primary) 45%, transparent);
+    box-shadow: 0 12px 40px -18px color-mix(in oklch, var(--primary) 70%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .js .rv { opacity: 1; transform: none; filter: none; }
+  .js .rv .grow { transform: none; }
+}
+@keyframes dash-flow-s { to { stroke-dashoffset: -4.4; } }
+@layer components {
+  .dash-flow-s { animation: dash-flow-s 1.6s linear infinite; }
+}
+@layer components {
+  .grid-bg-static {
+    background-image:
+      linear-gradient(oklch(1 0 0 / 5%) 1px, transparent 1px),
+      linear-gradient(90deg, oklch(1 0 0 / 5%) 1px, transparent 1px);
+    background-size: 10% 10%;
+  }
+}

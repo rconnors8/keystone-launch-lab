@@ -3,15 +3,22 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { BrandLink } from "@/components/brand";
+import { ScrollReveal } from "@/components/motion/scroll-reveal";
 import { getUser } from "@/lib/supabase/server";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
+const DESCRIPTION =
+  "A startup simulation that takes founders from raw idea to investor ready company, then matches the best ventures with the investors most likely to back them.";
+
 export const metadata: Metadata = {
-  title: "Keystone Launch Lab",
-  description: "Walk in with an idea. Walk out with a plan, a deck and the understanding to pitch it.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://keystonelaunch.netlify.app"),
+  title: { default: "Keystone Launch Lab", template: "%s · Keystone Launch Lab" },
+  description: DESCRIPTION,
+  openGraph: { title: "Keystone Launch Lab", description: DESCRIPTION, siteName: "Keystone Launch Lab", type: "website" },
+  twitter: { card: "summary_large_image", title: "Keystone Launch Lab", description: DESCRIPTION },
 };
 
 export const viewport: Viewport = { themeColor: "#0b0b0e" };
@@ -51,9 +58,14 @@ async function UserNav({ mobile = false }: { mobile?: boolean }) {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`dark ${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`dark ${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+      <head>
+        {/* Marks JS as on before paint, so scroll reveals start hidden only when they can run. */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+      </head>
       <body className="flex min-h-full flex-col">
-        <header className="bg-background/85 sticky top-0 z-40 border-b backdrop-blur">
+        <ScrollReveal />
+        <header className="bg-background/70 sticky top-0 z-40 border-b backdrop-blur-xl backdrop-saturate-150">
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
             <BrandLink />
             <nav className="hidden items-center gap-6 md:flex" aria-label="Main">
