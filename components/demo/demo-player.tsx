@@ -55,12 +55,12 @@ function Chip({ children, tone = "muted" }: { children: ReactNode; tone?: "muted
     warn: "bg-[color:var(--warning)]/15 text-[color:var(--warning)]",
     primary: "bg-primary/10 text-primary",
   };
-  return <span className={`inline-flex items-center rounded-sm px-2 py-0.5 font-mono text-[10px] tracking-[0.1em] uppercase sm:text-[11px] ${tones[tone]}`}>{children}</span>;
+  return <span className={`inline-flex items-center rounded-sm px-2 py-0.5 text-xs font-medium ${tones[tone]}`}>{children}</span>;
 }
 
 function SampleTag() {
   return (
-    <span className="text-muted-foreground mb-2 block font-mono text-[10px] tracking-[0.12em] uppercase sm:absolute sm:top-3 sm:right-4 sm:mb-0">
+    <span className="text-muted-foreground mb-2 block text-xs sm:absolute sm:top-3 sm:right-4 sm:mb-0">
       Fictional example · sample data
     </span>
   );
@@ -140,7 +140,7 @@ const SCENES: Scene[] = [
     render: (p) => (
       <div className="flex h-full flex-col items-center justify-center gap-6 text-center">
         <Reveal p={p} at={0}>
-          <div className="text-primary font-mono text-xs tracking-[0.3em] uppercase sm:text-sm">Keystone Launch Lab</div>
+          <div className="text-primary text-sm font-medium sm:text-base">Keystone Launch Lab</div>
         </Reveal>
         <Reveal p={p} at={0.1}>
           <h1 className="max-w-4xl text-4xl font-medium tracking-tight sm:text-6xl">Turn an idea into a <span className="text-shimmer">pitch ready company.</span></h1>
@@ -199,7 +199,7 @@ const SCENES: Scene[] = [
         <div className="grid grid-cols-4 gap-3">
           {["Learn", "Decide", "Build", "React"].map((s, i) => (
             <Reveal key={s} p={p} at={0.45 + i * 0.1}>
-              <div className={`rounded-md border px-2 py-3 text-center font-mono text-[11px] tracking-[0.12em] uppercase transition-colors duration-500 sm:px-4 sm:text-sm ${Math.floor(ramp(p, 0.5, 0.95) * 4) === i ? "border-primary bg-primary/15 text-primary shadow-[0_0_20px_-4px_var(--primary)]" : "bg-accent text-accent-foreground"}`}>{s}</div>
+              <div className={`rounded-md border px-2 py-3 text-center text-sm font-medium transition-colors duration-500 sm:px-4 sm:text-sm ${Math.floor(ramp(p, 0.5, 0.95) * 4) === i ? "border-primary bg-primary/15 text-primary shadow-[0_0_20px_-4px_var(--primary)]" : "bg-accent text-accent-foreground"}`}>{s}</div>
             </Reveal>
           ))}
         </div>
@@ -668,7 +668,7 @@ const SCENES: Scene[] = [
     render: (p) => (
       <div className="flex h-full flex-col items-center justify-center gap-6 text-center">
         <Reveal p={p} at={0}>
-          <div className="text-primary font-mono text-xs tracking-[0.3em] uppercase sm:text-sm">Keystone Launch Lab</div>
+          <div className="text-primary text-sm font-medium sm:text-base">Keystone Launch Lab</div>
         </Reveal>
         <Reveal p={p} at={0.12}>
           <h1 className="max-w-4xl text-4xl font-medium tracking-tight sm:text-5xl">Where good ideas get <span className="text-shimmer">built, tested and funded.</span></h1>
@@ -782,7 +782,7 @@ export function DemoPlayer() {
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(t.clientY - start.y) * 1.5) go(index + (dx < 0 ? 1 : -1));
   };
 
-  const btn = "hover:text-foreground hover:border-primary/50 flex h-9 items-center rounded-sm border px-3 transition-colors";
+  const btn = "hover:text-foreground hover:border-primary/50 flex h-9 items-center rounded-md border px-4 transition-colors";
 
   return (
     <div className="bg-background fixed inset-0 z-50 flex flex-col overflow-hidden" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
@@ -800,11 +800,11 @@ export function DemoPlayer() {
           </svg>
           <span className="hidden sm:inline">Keystone <span className="text-muted-foreground font-normal">Launch Lab</span></span>
         </Link>
-        <div className="text-muted-foreground flex items-center gap-2 font-mono text-[11px] tracking-[0.12em] uppercase">
+        <div className="text-muted-foreground flex items-center gap-2 text-sm font-medium">
           <span className={`bg-primary h-1.5 w-1.5 rounded-full ${playing && !atEnd ? "ping-dot" : ""}`} />
           {scene.chapter}
         </div>
-        <div className="text-muted-foreground font-mono text-xs tabular-nums">
+        <div className="text-muted-foreground text-sm tabular-nums">
           {String(index + 1).padStart(2, "0")} / {SCENES.length}
         </div>
       </div>
@@ -841,13 +841,13 @@ export function DemoPlayer() {
       </div>
 
       {chrome ? (
-        <div className="text-muted-foreground relative flex items-center justify-center gap-2 pb-[max(1rem,env(safe-area-inset-bottom))] font-mono text-xs tracking-[0.1em] uppercase sm:gap-3 sm:pb-5">
+        <div className="text-muted-foreground relative flex items-center justify-center gap-2 pb-[max(1rem,env(safe-area-inset-bottom))] text-sm font-medium sm:gap-3 sm:pb-5">
           <button type="button" className={btn} onClick={() => go(index - 1)}>
             Back
           </button>
           <button
             type="button"
-            className="bg-primary text-primary-foreground flex h-9 items-center rounded-sm px-5 shadow-[0_0_24px_-6px_var(--primary)] transition hover:brightness-110"
+            className="bg-primary text-primary-foreground flex h-9 items-center rounded-md px-6 shadow-[0_0_24px_-6px_var(--primary)] transition hover:brightness-110"
             onClick={togglePlay}
           >
             {atEnd ? "Replay" : playing ? "Pause" : "Play"}
@@ -858,7 +858,7 @@ export function DemoPlayer() {
           <button type="button" className={`${btn} tabular-nums`} onClick={() => setSpeed((s) => (s === 1 ? 2 : s === 2 ? 4 : 1))}>
             {speed}x
           </button>
-          <span className="ml-2 hidden text-xs lg:inline">Space play or pause · arrows skip · F speed · H hide controls · R restart</span>
+          <span className="ml-3 hidden text-xs font-normal lg:inline">Space to play or pause · Arrow keys to skip · F for speed · H to hide · R to restart</span>
         </div>
       ) : null}
     </div>
