@@ -91,21 +91,21 @@
 }
 
 @layer components {
-  /* Small uppercase monospace label, used for nav, buttons, chips and section tags. */
+  /* Small label in the content sans font, used for nav, chips and section tags. */
   .label-mono {
-    @apply font-mono text-xs tracking-[0.12em] uppercase;
+    @apply text-sm font-medium;
   }
-  /* Bordered chip like "SOURCED RESEARCH". */
+  /* Bordered chip like "Sourced research". */
   .tag {
-    @apply bg-secondary text-muted-foreground inline-flex items-center rounded-sm border px-2 py-0.5 font-mono text-[11px] tracking-[0.12em] uppercase;
+    @apply bg-secondary text-muted-foreground inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium;
   }
-  /* Primary call to action: violet block, dark mono text, soft glow. */
+  /* Primary call to action: violet block, dark text, soft glow. */
   .btn-primary {
-    @apply bg-primary text-primary-foreground inline-flex h-11 items-center justify-center gap-2 rounded-sm px-6 font-mono text-sm tracking-[0.12em] uppercase transition hover:brightness-110;
+    @apply bg-primary text-primary-foreground inline-flex h-11 items-center justify-center gap-2 rounded-md px-6 text-sm font-medium transition hover:brightness-110;
     box-shadow: 0 0 32px -6px color-mix(in oklch, var(--primary) 70%, transparent);
   }
   .btn-outline {
-    @apply text-foreground hover:bg-secondary inline-flex h-11 items-center justify-center gap-2 rounded-sm border border-white/25 px-6 font-mono text-sm tracking-[0.12em] uppercase transition;
+    @apply text-foreground hover:bg-secondary inline-flex h-11 items-center justify-center gap-2 rounded-md border border-white/25 px-6 text-sm font-medium transition;
   }
   /* Diagonal hatch, for the page gutters. */
   .hatch {

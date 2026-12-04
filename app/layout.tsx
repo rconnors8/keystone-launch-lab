@@ -32,7 +32,7 @@ const NAV = [
 /** Reads the session, so it streams in behind a Suspense boundary. */
 async function UserNav({ mobile = false }: { mobile?: boolean }) {
   const user = await getUser();
-  const box = mobile ? "btn-outline w-full" : "label-mono rounded-sm border border-white/25 px-3 py-2 hover:bg-secondary";
+  const box = mobile ? "btn-outline w-full" : "label-mono rounded-md border border-white/25 px-3 py-2 hover:bg-secondary";
   return user ? (
     <>
       <Link href="/ventures" className={box}>
@@ -46,10 +46,10 @@ async function UserNav({ mobile = false }: { mobile?: boolean }) {
     </>
   ) : (
     <>
-      <Link href="/login" className={mobile ? "btn-outline w-full" : "label-mono bg-secondary rounded-sm px-3 py-2 hover:brightness-125"}>
+      <Link href="/login" className={mobile ? "btn-outline w-full" : "label-mono bg-secondary rounded-md px-3 py-2 hover:brightness-125"}>
         Sign in
       </Link>
-      <Link href="/login" className={mobile ? "btn-primary w-full" : "label-mono rounded-sm border border-white/25 px-3 py-2 hover:bg-secondary"}>
+      <Link href="/login" className={mobile ? "btn-primary w-full" : "label-mono rounded-md border border-white/25 px-3 py-2 hover:bg-secondary"}>
         Start free
       </Link>
     </>

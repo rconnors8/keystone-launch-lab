@@ -67,7 +67,7 @@ function FlowDiagram() {
             ["IN", "Investors"],
           ].map(([a, b], i) => (
             <div key={a} className="flex items-center gap-3">
-              <span className="bg-secondary label-mono flex h-6 w-7 items-center justify-center rounded-sm text-[10px]">{a}</span>
+              <span className="bg-secondary label-mono flex h-6 w-7 items-center justify-center rounded-sm text-xs">{a}</span>
               <span className={`label-mono ${i === 3 ? "text-primary" : ""}`}>{b}</span>
             </div>
           ))}
@@ -83,13 +83,13 @@ function FlowDiagram() {
             <div key={p} className={`${ROW} row-scan`} style={d(i * 700)}>
               <span className={`h-1.5 w-1.5 rounded-full ${i < 3 ? "bg-primary" : i === 3 ? "bg-primary ping-dot" : "border-muted-foreground border"}`} />
               <span className={i < 3 ? "" : "text-muted-foreground"}>{p}</span>
-              <span className="label-mono text-muted-foreground ml-auto text-[10px]">{i < 3 ? "Done" : `Phase ${i === 3 ? 3 : i === 4 ? 5 : 11}`}</span>
+              <span className="label-mono text-muted-foreground ml-auto text-xs">{i < 3 ? "Done" : `Phase ${i === 3 ? 3 : i === 4 ? 5 : 11}`}</span>
             </div>
           ))}
         </div>
         <div className="mt-4 grid grid-cols-4 gap-2 border-t pt-4">
           {["Learn", "Decide", "Build", "React"].map((s) => (
-            <div key={s} className="label-mono text-muted-foreground text-center text-[10px]">
+            <div key={s} className="label-mono text-muted-foreground text-center text-xs">
               {s}
             </div>
           ))}
@@ -147,7 +147,7 @@ function Bar({ label, value, note, tone }: { label: string; value: number; note:
     <div>
       <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
         <span>{label}</span>
-        <span className={`label-mono rounded-sm px-1.5 py-0.5 text-[10px] ${tone === "ok" ? "bg-success/15 text-success" : "bg-warning/15 text-warning"}`}>{note}</span>
+        <span className={`label-mono rounded-sm px-1.5 py-0.5 text-xs ${tone === "ok" ? "bg-success/15 text-success" : "bg-warning/15 text-warning"}`}>{note}</span>
       </div>
       <div className="bg-muted h-2 rounded-full">
         <div className="grow bg-primary h-full rounded-full shadow-[0_0_12px_var(--primary)]" style={{ width: `${value}%` }} />
@@ -287,7 +287,7 @@ export default function Home() {
                     <div key={d}>
                       <div className="mb-1 flex justify-between text-sm">
                         <span>{d}</span>
-                        <span className="font-mono tabular-nums">{v}</span>
+                        <span className="tabular-nums">{v}</span>
                       </div>
                       <div className="bg-muted h-1.5 rounded-full">
                         <div className="grow bg-success h-full rounded-full" style={{ width: `${v}%` }} />
